@@ -12,6 +12,7 @@ import 'widgets/hero_section.dart';
 import 'widgets/nav_bar.dart';
 import 'widgets/scroll_meter.dart';
 import 'widgets/shortcut_sheet.dart';
+import 'widgets/side_projects_section.dart';
 import 'widgets/skills_section.dart';
 import 'widgets/spotlight.dart';
 import 'widgets/toast.dart';
@@ -231,6 +232,7 @@ class _PortfolioHomeState extends State<PortfolioHome> {
                     key: _workKey,
                     child: WorkSection(selected: _project),
                   ),
+                  const SideProjectsSection(),
                   KeyedSubtree(key: _careerKey, child: const CareerSection()),
                   KeyedSubtree(key: _skillsKey, child: const SkillsSection()),
                   KeyedSubtree(

@@ -164,6 +164,40 @@ class ProjectsData {
   ];
 }
 
+/// Small things built on the side, shown as a row under Work.
+class SideProject {
+  final String name;
+  final String blurb;
+  final String url;
+
+  /// What it's made with, e.g. ['Flutter', 'GLSL'].
+  final List<String> builtWith;
+
+  const SideProject(this.name, this.blurb, this.url, this.builtWith);
+
+  /// The link without the scheme, for display.
+  String get host => Uri.parse(url).host;
+}
+
+class SideProjectsData {
+  static const projects = <SideProject>[
+    SideProject(
+      'Posterboy',
+      'A flyer studio for Lagos lounges: mixed-width type and halftone '
+          'statues, rendered live by a GPU shader, exported as a PNG.',
+      'https://posterboy-studio.web.app',
+      ['Flutter web', 'GLSL shader'],
+    ),
+    SideProject(
+      'Okonkwor Isaac',
+      'A portfolio for an HR and operations professional, with case studies '
+          'and Medium posts that refresh on every deploy.',
+      'https://okonkwor-isaac.web.app',
+      ['HTML', 'CSS', 'JavaScript', 'Python'],
+    ),
+  ];
+}
+
 /// Resume stats, shown as a compact row in the hero. Hover one for detail.
 class Trophy {
   final String value;
