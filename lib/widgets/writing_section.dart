@@ -123,6 +123,7 @@ class _WritingSectionState extends State<WritingSection> {
                 ),
                 Reveal(
                   child: _RowList(
+                    previews: [for (final a in shown) a.snippet],
                     rows: [
                       for (final a in shown)
                         _WritingRow(
@@ -261,19 +262,150 @@ class _ListLabel extends StatelessWidget {
 }
 
 /// Rows between hairlines, closed with one at the bottom.
-class _RowList extends StatelessWidget {
+/// Rows between hairlines, closed with one at the bottom.
+///
+/// With [previews] (desktop only), hovering a row shows a small card near
+/// the cursor with that piece's opening lines. The card glides after the
+/// mouse rather than snapping to it, and fades between rows.
+class _RowList extends StatefulWidget {
   final List<Widget> rows;
+  final List<String>? previews;
 
-  const _RowList({required this.rows});
+  const _RowList({required this.rows, this.previews});
+
+  @override
+  State<_RowList> createState() => _RowListState();
+}
+
+class _RowListState extends State<_RowList> {
+  int? _hovered;
+  Offset _pointer = Offset.zero;
+
+  static const _cardWidth = 320.0;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    final isMobile = AppBreakpoints.isMobile(MediaQuery.sizeOf(context).width);
+    final previews = isMobile || AppMotion.reduced(context)
+        ? null
+        : widget.previews;
+
+    final list = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ...rows,
+        for (var i = 0; i < widget.rows.length; i++)
+          previews == null
+              ? widget.rows[i]
+              : MouseRegion(
+                  onEnter: (_) => setState(() => _hovered = i),
+                  onExit: (_) {
+                    if (_hovered == i) setState(() => _hovered = null);
+                  },
+                  child: widget.rows[i],
+                ),
         Container(height: 1, color: AppColors.line),
       ],
+    );
+    if (previews == null) return list;
+
+    final text = _hovered == null ? '' : previews[_hovered!];
+    return _PreviewScope(
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // Right of and below the cursor, kept inside the list's width.
+          final target = Offset(
+            (_pointer.dx + 28).clamp(0.0, box.maxWidth - _cardWidth),
+            _pointer.dy + 20,
+          );
+          return MouseRegion(
+            onHover: (e) => setState(() => _pointer = e.localPosition),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                list,
+                TweenAnimationBuilder<Offset>(
+                  tween: Tween(end: target),
+                  duration: const Duration(milliseconds: 380),
+                  curve: AppMotion.ease,
+                  builder: (context, at, child) =>
+                      Positioned(left: at.dx, top: at.dy, child: child!),
+                  child: IgnorePointer(
+                    child: AnimatedOpacity(
+                      duration: AppMotion.hover,
+                      curve: AppMotion.ease,
+                      opacity: _hovered == null || text.isEmpty ? 0 : 1,
+                      child: AnimatedScale(
+                        duration: AppMotion.big,
+                        curve: AppMotion.ease,
+                        scale: _hovered == null ? 0.96 : 1,
+                        alignment: Alignment.topLeft,
+                        child: _PreviewCard(text: text, width: _cardWidth),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Tells rows in a preview list to leave the opening lines to the card.
+class _PreviewScope extends InheritedWidget {
+  const _PreviewScope({required super.child});
+
+  static bool on(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_PreviewScope>() != null;
+
+  @override
+  bool updateShouldNotify(_PreviewScope oldWidget) => false;
+}
+
+class _PreviewCard extends StatelessWidget {
+  final String text;
+  final double width;
+
+  const _PreviewCard({required this.text, required this.width});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.line),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.5),
+            blurRadius: 40,
+            offset: const Offset(0, 16),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('OPENING LINES', style: AppText.label.copyWith(fontSize: 10)),
+          const SizedBox(height: 8),
+          // Swap text with a quick fade as the card moves between rows.
+          AnimatedSwitcher(
+            duration: AppMotion.hover,
+            child: Text(
+              text,
+              key: ValueKey(text),
+              maxLines: 5,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.body.copyWith(fontSize: 14, height: 1.55),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -330,7 +462,8 @@ class _WritingRow extends StatelessWidget {
               ),
               child: Text(title),
             ),
-            if (blurb.isNotEmpty) ...[
+            if (blurb.isNotEmpty &&
+                (isMobile || !_PreviewScope.on(context))) ...[
               const SizedBox(height: 6),
               Text(
                 blurb,

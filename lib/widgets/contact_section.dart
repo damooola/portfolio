@@ -7,7 +7,6 @@ import '../theme/app_theme.dart';
 import 'responsive_section.dart';
 import 'reveal.dart';
 import 'section_header.dart';
-import 'toast.dart';
 import 'web_link.dart';
 
 class ContactSection extends StatelessWidget {
@@ -22,7 +21,6 @@ class ContactSection extends StatelessWidget {
   static Future<void> copyEmail(BuildContext context) async {
     await Clipboard.setData(const ClipboardData(text: ProfileData.email));
     Sfx.play(Sound.click);
-    if (context.mounted) showToast(context, 'Email copied');
   }
 
   @override
@@ -119,6 +117,20 @@ class _EmailCard extends StatefulWidget {
 class _EmailCardState extends State<_EmailCard> {
   bool _hover = false;
 
+  /// Briefly true after a copy: the icon morphs to a check, the label to
+  /// "Copied", then both settle back.
+  bool _copied = false;
+  int _copies = 0;
+
+  Future<void> _copy() async {
+    await ContactSection.copyEmail(context);
+    if (!mounted) return;
+    final copy = ++_copies;
+    setState(() => _copied = true);
+    await Future<void>.delayed(const Duration(milliseconds: 1800));
+    if (mounted && copy == _copies) setState(() => _copied = false);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -129,7 +141,7 @@ class _EmailCardState extends State<_EmailCard> {
         onEnter: (_) => setState(() => _hover = true),
         onExit: (_) => setState(() => _hover = false),
         child: GestureDetector(
-          onTap: () => ContactSection.copyEmail(context),
+          onTap: _copy,
           child: AnimatedContainer(
             duration: AppMotion.hover,
             width: double.infinity,
@@ -148,18 +160,36 @@ class _EmailCardState extends State<_EmailCard> {
               children: [
                 Row(
                   children: [
-                    Text(
-                      'EMAIL · CLICK TO COPY',
-                      style: AppText.label.copyWith(fontSize: 11),
+                    AnimatedSwitcher(
+                      duration: AppMotion.hover,
+                      child: Text(
+                        _copied ? 'COPIED' : 'EMAIL · CLICK TO COPY',
+                        key: ValueKey(_copied),
+                        style: AppText.label.copyWith(
+                          fontSize: 11,
+                          color: _copied ? AppColors.text : null,
+                        ),
+                      ),
                     ),
                     const Spacer(),
-                    AnimatedRotation(
-                      turns: _hover ? 0 : -0.04,
-                      duration: AppMotion.hover,
+                    AnimatedSwitcher(
+                      duration: AppMotion.big,
+                      switchInCurve: AppMotion.ease,
+                      switchOutCurve: AppMotion.exit,
+                      transitionBuilder: (child, a) => FadeTransition(
+                        opacity: a,
+                        child: ScaleTransition(
+                          scale: Tween(begin: 0.6, end: 1.0).animate(a),
+                          child: child,
+                        ),
+                      ),
                       child: Icon(
-                        Icons.copy_rounded,
+                        _copied ? Icons.check_rounded : Icons.copy_rounded,
+                        key: ValueKey(_copied),
                         size: 18,
-                        color: _hover ? AppColors.text : AppColors.textMuted,
+                        color: _hover || _copied
+                            ? AppColors.text
+                            : AppColors.textMuted,
                       ),
                     ),
                   ],

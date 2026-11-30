@@ -65,6 +65,13 @@
       z-index: 10;
     }
     #loader.done { opacity: 0; pointer-events: none; }
+    /* Handoff: the page is drawn underneath. The backdrop and status fade
+       while the DN tile flies to the nav logo's spot (set from JS). */
+    #loader.handoff { background: transparent; pointer-events: none;
+      transition: background 600ms cubic-bezier(0.2, 0, 0, 1), opacity 300ms ease; }
+    #loader.handoff .status, #loader.handoff .slow { opacity: 0; transition: opacity 250ms ease; }
+    #loader.handoff .mark { animation: none;
+      transition: transform 750ms cubic-bezier(0.2, 0, 0, 1); }
     #loader .mark {
       width: 64px; height: 64px; border-radius: 16px;
       display: grid; place-items: center;
@@ -135,12 +142,44 @@
       if (loader) loader.classList.add('slow-net');
     }, 12000);
 
+    // Where the nav draws its 38px logo. Mirrors the Flutter layout:
+    // 16px side padding on phones (<600px), 64px otherwise, content capped
+    // at 1200px and centred; the logo sits mid-height in the 68px bar.
+    function navLogoRect() {
+      var w = window.innerWidth;
+      var pad = w < 600 ? 16 : 64;
+      var avail = w - 2 * pad;
+      var content = Math.min(avail, w < 1200 ? w : 1200);
+      return { left: pad + (avail - content) / 2, top: (68 - 38) / 2, size: 38 };
+    }
+
     window.addEventListener('flutter-first-frame', function () {
       clearTimeout(slowTimer);
       var loader = document.getElementById('loader');
       if (!loader) return;
-      loader.classList.add('done');
-      setTimeout(function () { loader.remove(); }, 350);
+      var mark = loader.querySelector('.mark');
+      var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!mark || still || loader.classList.contains('slow-net')) {
+        loader.classList.add('done');
+        setTimeout(function () { loader.remove(); }, 350);
+        return;
+      }
+      // The DN tile shrinks into the nav logo, so loading and the page read
+      // as one moment; then it fades out over the real logo.
+      var from = mark.getBoundingClientRect();
+      var to = navLogoRect();
+      var scale = to.size / from.width;
+      var dx = to.left - from.left - (from.width - to.size) / 2;
+      var dy = to.top - from.top - (from.height - to.size) / 2;
+      loader.classList.add('handoff');
+      requestAnimationFrame(function () {
+        mark.style.transform =
+          'translate(' + dx + 'px, ' + dy + 'px) scale(' + scale + ')';
+      });
+      setTimeout(function () {
+        loader.classList.add('done');
+        setTimeout(function () { loader.remove(); }, 350);
+      }, 800);
     });
   </script>
   <script src="flutter_bootstrap.js" async></script>

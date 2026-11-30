@@ -48,15 +48,27 @@ class AppBreakpoints {
   static double contentWidth(double width) => width < desktop ? width : desktop;
 }
 
-/// Springy, physical motion. Hovers are quick; big moves overshoot a little.
+/// One motion language, calm and editorial: a single decelerating curve,
+/// no overshoot, a few fixed durations. Fast for hover, slower for page
+/// moments. ([spring] and [settle] are kept as names for existing call
+/// sites; both now mean the same calm curve.)
 class AppMotion {
   AppMotion._();
 
-  static const hover = Duration(milliseconds: 180);
+  static const fast = Duration(milliseconds: 150);
+  static const hover = Duration(milliseconds: 200);
   static const big = Duration(milliseconds: 450);
-  static const stagger = Duration(milliseconds: 50);
-  static const spring = Curves.easeOutBack;
-  static const settle = Curves.easeOutCubic;
+  static const slow = Duration(milliseconds: 800);
+  static const stagger = Duration(milliseconds: 70);
+
+  /// Starts quick, lands softly (Material's "emphasized decelerate").
+  static const ease = Cubic(0.2, 0.0, 0.0, 1.0);
+
+  /// For things leaving: gentle start, quick finish.
+  static const exit = Cubic(0.3, 0.0, 0.8, 0.15);
+
+  static const spring = ease;
+  static const settle = ease;
 
   /// True when the visitor asked the OS for less motion. Swap movement
   /// for fades when this is on.

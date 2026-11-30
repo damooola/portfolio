@@ -253,6 +253,7 @@ class _PortfolioHomeState extends State<PortfolioHome> {
               const SizedBox(height: 68),
               HeroSection(
                 nameKey: _heroNameKey,
+                scroll: _scrollController,
                 onViewWork: () => _scrollTo(_workKey),
                 onContact: () => _scrollTo(_contactKey),
               ),

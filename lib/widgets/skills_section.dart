@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import 'responsive_section.dart';
 import 'reveal.dart';
 import 'section_header.dart';
+import 'motion.dart';
 
 /// "How I build": capabilities, each with the work that proves it and a
 /// link to the live demo that shows it. The grouped toolkit sits under it
@@ -164,14 +165,15 @@ class _DemoLinkState extends State<_DemoLink> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                widget.label,
-                style: AppText.body.copyWith(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.text,
-                  decoration: _hover ? TextDecoration.underline : null,
-                  decorationColor: AppColors.text,
+              HoverUnderline(
+                hover: _hover,
+                child: Text(
+                  widget.label,
+                  style: AppText.body.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.text,
+                  ),
                 ),
               ),
               const SizedBox(width: 4),

@@ -97,18 +97,11 @@ class NavBar extends StatelessWidget implements PreferredSizeWidget {
                               : null,
                         ),
                       ),
-                      for (final link in shown) ...[
-                        ValueListenableBuilder(
-                          valueListenable: active ?? const _NoActive(),
-                          builder: (context, current, _) => _NavText(
-                            link: link,
-                            active: current == link.label,
-                          ),
-                        ),
-                        SizedBox(
-                          width: isMobile ? AppSpacing.sm : AppSpacing.md,
-                        ),
-                      ],
+                      _NavLinks(
+                        links: shown.toList(),
+                        active: active ?? const _NoActive(),
+                        gap: isMobile ? AppSpacing.sm : AppSpacing.md,
+                      ),
                       ...trailing,
                     ],
                   ),
@@ -186,8 +179,9 @@ class _NavTextState extends State<_NavText> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              widget.link.label,
+            AnimatedDefaultTextStyle(
+              duration: AppMotion.hover,
+              curve: AppMotion.ease,
               style: AppText.body.copyWith(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
@@ -195,14 +189,7 @@ class _NavTextState extends State<_NavText> {
                     ? AppColors.text
                     : AppColors.textMuted,
               ),
-            ),
-            AnimatedContainer(
-              duration: AppMotion.big,
-              curve: AppMotion.settle,
-              margin: const EdgeInsets.only(top: 3),
-              height: 1.5,
-              width: widget.active ? 18 : (_hover ? 10 : 0),
-              color: AppColors.text,
+              child: Text(widget.link.label),
             ),
           ],
         ),
@@ -441,4 +428,114 @@ class _NoActive implements ValueListenable<String?> {
   void addListener(VoidCallback listener) {}
   @override
   void removeListener(VoidCallback listener) {}
+}
+
+/// The nav links with one shared marker under the current section's link.
+/// The marker slides from link to link as the page scrolls, rather than
+/// each link drawing its own.
+class _NavLinks extends StatefulWidget {
+  final List<NavLink> links;
+  final ValueListenable<String?> active;
+  final double gap;
+
+  const _NavLinks({
+    required this.links,
+    required this.active,
+    required this.gap,
+  });
+
+  @override
+  State<_NavLinks> createState() => _NavLinksState();
+}
+
+class _NavLinksState extends State<_NavLinks> {
+  final _stack = GlobalKey();
+  final _keys = <String, GlobalKey>{};
+
+  /// Centre x of the current link, relative to the row; null when none.
+  double? _x;
+
+  GlobalKey _keyFor(String label) => _keys.putIfAbsent(label, GlobalKey.new);
+
+  @override
+  void initState() {
+    super.initState();
+    widget.active.addListener(_measureSoon);
+    _measureSoon();
+  }
+
+  @override
+  void didUpdateWidget(_NavLinks old) {
+    super.didUpdateWidget(old);
+    if (old.active != widget.active) {
+      old.active.removeListener(_measureSoon);
+      widget.active.addListener(_measureSoon);
+    }
+    _measureSoon();
+  }
+
+  @override
+  void dispose() {
+    widget.active.removeListener(_measureSoon);
+    super.dispose();
+  }
+
+  void _measureSoon() =>
+      WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+
+  void _measure() {
+    if (!mounted) return;
+    final label = widget.active.value;
+    final row = _stack.currentContext?.findRenderObject() as RenderBox?;
+    final link = label == null
+        ? null
+        : _keys[label]?.currentContext?.findRenderObject() as RenderBox?;
+    double? x;
+    if (row != null && link != null && link.attached && row.attached) {
+      final topLeft = link.localToGlobal(Offset.zero, ancestor: row);
+      x = topLeft.dx + link.size.width / 2;
+    }
+    if (x != _x) setState(() => _x = x);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const width = 18.0;
+    return ValueListenableBuilder(
+      valueListenable: widget.active,
+      builder: (context, current, _) => Stack(
+        key: _stack,
+        clipBehavior: Clip.none,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final link in widget.links) ...[
+                KeyedSubtree(
+                  key: _keyFor(link.label),
+                  child: _NavText(link: link, active: current == link.label),
+                ),
+                SizedBox(width: widget.gap),
+              ],
+            ],
+          ),
+          AnimatedPositioned(
+            duration: AppMotion.big,
+            curve: AppMotion.ease,
+            left: (_x ?? 0) - width / 2,
+            bottom: -6,
+            child: AnimatedOpacity(
+              duration: AppMotion.hover,
+              opacity: _x == null ? 0 : 1,
+              child: Container(
+                width: width,
+                height: 1.5,
+                color: AppColors.text,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

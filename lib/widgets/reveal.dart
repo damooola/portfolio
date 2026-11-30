@@ -45,23 +45,24 @@ class _RevealState extends State<Reveal> {
         child: Opacity(opacity: 0, child: widget.child),
       );
     }
+    // A short rise in pixels (not a fraction of height, which made tall
+    // blocks travel far), on the shared curve.
     final a = widget.child
         .animate(delay: widget.delay)
-        .fadeIn(duration: 400.ms, curve: AppMotion.settle);
+        .fadeIn(duration: AppMotion.slow, curve: AppMotion.ease);
     if (AppMotion.reduced(context)) return a;
-    if (widget.sideways) {
-      return a.slideX(
-        begin: widget.slide,
-        end: 0,
-        duration: AppMotion.big,
-        curve: AppMotion.spring,
-      );
-    }
-    return a.slideY(
-      begin: widget.slide,
-      end: 0,
-      duration: AppMotion.big,
-      curve: AppMotion.settle,
-    );
+    return widget.sideways
+        ? a.moveX(
+            begin: 24,
+            end: 0,
+            duration: AppMotion.slow,
+            curve: AppMotion.ease,
+          )
+        : a.moveY(
+            begin: 24,
+            end: 0,
+            duration: AppMotion.slow,
+            curve: AppMotion.ease,
+          );
   }
 }

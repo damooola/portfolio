@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import 'motion.dart';
 import 'reveal.dart';
 
 /// `01 / WORK ─────────` then a big display title and a short caption.
@@ -39,16 +40,22 @@ class SectionHeader extends StatelessWidget {
                 style: AppText.monoLabel.copyWith(color: AppColors.text),
               ),
               const SizedBox(width: AppSpacing.sm),
-              Expanded(child: Container(height: 1, color: AppColors.line)),
+              const Expanded(
+                child: DrawnLine(delay: Duration(milliseconds: 100)),
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          Text(
-            title,
-            style: AppText.display.copyWith(
-              fontSize: size,
-              height: 1.0,
-              letterSpacing: AppText.tracking(size),
+          // The title rises from behind its baseline once in view.
+          LineReveal(
+            delay: const Duration(milliseconds: 80),
+            child: Text(
+              title,
+              style: AppText.display.copyWith(
+                fontSize: size,
+                height: 1.08,
+                letterSpacing: AppText.tracking(size),
+              ),
             ),
           ),
           if (caption != null) ...[

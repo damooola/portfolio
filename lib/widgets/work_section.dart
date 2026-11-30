@@ -17,6 +17,7 @@ import 'section_header.dart';
 import 'shortcut_sheet.dart';
 import 'side_projects_section.dart';
 import 'web_link.dart';
+import 'motion.dart';
 
 /// Projects as rows, each paired with a live demo in a phone frame. The
 /// phone tilts toward the cursor, and switching projects slides the screen
@@ -578,14 +579,16 @@ class _TextLink extends StatelessWidget {
     return WebLink(
       url: url,
       semanticLabel: label,
-      builder: (context, hover) => Text(
-        label,
-        style: AppText.body.copyWith(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-          color: AppColors.blue,
-          decoration: hover ? TextDecoration.underline : null,
-          decorationColor: AppColors.blue,
+      builder: (context, hover) => HoverUnderline(
+        hover: hover,
+        color: AppColors.blue,
+        child: Text(
+          label,
+          style: AppText.body.copyWith(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: AppColors.blue,
+          ),
         ),
       ),
     );

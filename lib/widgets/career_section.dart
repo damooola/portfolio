@@ -6,6 +6,7 @@ import 'responsive_section.dart';
 import 'reveal.dart';
 import 'section_header.dart';
 import 'web_link.dart';
+import 'motion.dart';
 
 /// Work history as a vertical log, newest first. The current role gets a
 /// live green node.
@@ -228,13 +229,16 @@ class _CompanyName extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget text(bool hover) => Text(
-      'at ${role.company}',
-      style: AppText.heading.copyWith(
-        fontSize: 20,
-        color: hover ? AppColors.text : AppColors.textMuted,
-        decoration: hover ? TextDecoration.underline : null,
-        decorationColor: AppColors.text,
+    Widget text(bool hover) => HoverUnderline(
+      hover: hover,
+      child: AnimatedDefaultTextStyle(
+        duration: AppMotion.hover,
+        curve: AppMotion.ease,
+        style: AppText.heading.copyWith(
+          fontSize: 20,
+          color: hover ? AppColors.text : AppColors.textMuted,
+        ),
+        child: Text('at ${role.company}'),
       ),
     );
     final url = role.url;

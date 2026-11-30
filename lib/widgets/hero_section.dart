@@ -4,6 +4,7 @@ import '../data/portfolio_data.dart';
 import '../theme/app_theme.dart';
 import 'buttons.dart';
 import 'contact_section.dart';
+import 'motion.dart';
 import 'responsive_section.dart';
 
 class HeroSection extends StatelessWidget {
@@ -13,11 +14,16 @@ class HeroSection extends StatelessWidget {
   /// On the big name, so the nav can tell when it has scrolled away.
   final Key? nameKey;
 
+  /// The page scroll: the name eases up and fades as it scrolls away,
+  /// handing off to the small name the nav writes in.
+  final ScrollController? scroll;
+
   const HeroSection({
     super.key,
     required this.onViewWork,
     required this.onContact,
     this.nameKey,
+    this.scroll,
   });
 
   @override
@@ -29,22 +35,52 @@ class HeroSection extends StatelessWidget {
         : (AppBreakpoints.isDesktop(size.width) ? 148.0 : 104.0);
     final reduced = AppMotion.reduced(context);
 
-    // Each line of the name fits its own row, so long names never overflow.
-    Widget nameLine(String word, int offset) => FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: Alignment.centerLeft,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < word.length; i++)
-            _DropLetter(
-              letter: word[i],
-              index: offset + i,
-              size: nameSize,
-              reduced: reduced,
-            ),
-        ],
+    // Entrance, once per visit: each name line rises from behind its
+    // baseline like a film title, then the paragraph, buttons and stats.
+    // Each line fits its own row, so long names never overflow.
+    Widget nameLine(String word, int line) => LineReveal(
+      delay: Duration(milliseconds: 200 + 130 * line),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text(
+          word,
+          // Bold only here: the name is the one heavy moment on the page,
+          // section titles stay medium.
+          style: AppText.display.copyWith(
+            fontSize: nameSize,
+            fontWeight: FontWeight.w700,
+            height: 0.92,
+            letterSpacing: AppText.tracking(nameSize) * 1.1,
+          ),
+        ),
       ),
+    );
+
+    Widget rise(Widget child, int ms) => reduced
+        ? child.animate().fadeIn(delay: ms.ms, duration: AppMotion.big)
+        : child
+              .animate()
+              .fadeIn(
+                delay: ms.ms,
+                duration: AppMotion.slow,
+                curve: AppMotion.ease,
+              )
+              .moveY(
+                begin: 14,
+                end: 0,
+                delay: ms.ms,
+                duration: AppMotion.slow,
+                curve: AppMotion.ease,
+              );
+
+    final name = Column(
+      key: nameKey,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        nameLine(ProfileData.firstName, 0),
+        nameLine(ProfileData.lastName, 1),
+      ],
     );
 
     // Wide screens put the numbers beside the name, in the empty right half,
@@ -58,14 +94,10 @@ class HeroSection extends StatelessWidget {
       children: [
         const _StatusPill(),
         const SizedBox(height: AppSpacing.lg),
-        Column(
-          key: nameKey,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            nameLine(ProfileData.firstName, 0),
-            nameLine(ProfileData.lastName, ProfileData.firstName.length),
-          ],
-        ),
+        if (scroll == null || reduced)
+          name
+        else
+          _ScrollOut(scroll: scroll!, child: name),
         const SizedBox(height: AppSpacing.md),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 620),
@@ -87,7 +119,7 @@ class HeroSection extends StatelessWidget {
               height: 1.5,
             ),
           ),
-        ).animate().fadeIn(delay: 600.ms, duration: 500.ms),
+        ).let((w) => rise(w, 560)),
         const SizedBox(height: AppSpacing.lg),
         Wrap(
           spacing: AppSpacing.sm,
@@ -101,10 +133,10 @@ class HeroSection extends StatelessWidget {
             ),
             SecondaryButton(label: 'Say hello', onTap: onContact),
           ],
-        ).animate().fadeIn(delay: 750.ms, duration: 500.ms),
+        ).let((w) => rise(w, 680)),
         if (!statsBeside) ...[
           const SizedBox(height: AppSpacing.xl),
-          const HeroStats().animate().fadeIn(delay: 900.ms, duration: 500.ms),
+          rise(const HeroStats(), 800),
         ],
       ],
     );
@@ -130,76 +162,11 @@ class HeroSection extends StatelessWidget {
                     width: 380,
                     child: HeroStats(columns: 2, beside: true),
                   ),
-                ).animate().fadeIn(delay: 900.ms, duration: 500.ms),
+                ).let((w) => rise(w, 800)),
               ],
             )
           : intro,
     );
-  }
-}
-
-/// One letter of the hero name. Drops in on load with a spring, and hops
-/// when the cursor passes over it.
-class _DropLetter extends StatefulWidget {
-  final String letter;
-  final int index;
-  final double size;
-  final bool reduced;
-
-  const _DropLetter({
-    required this.letter,
-    required this.index,
-    required this.size,
-    required this.reduced,
-  });
-
-  @override
-  State<_DropLetter> createState() => _DropLetterState();
-}
-
-class _DropLetterState extends State<_DropLetter> {
-  bool _hover = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final letter = Text(
-      widget.letter,
-      // Bold only here: the name is the one heavy moment on the page,
-      // section titles stay medium.
-      style: AppText.display.copyWith(
-        fontSize: widget.size,
-        fontWeight: FontWeight.w700,
-        height: 0.92,
-        letterSpacing: AppText.tracking(widget.size) * 1.1,
-        color: _hover ? AppColors.textMuted : AppColors.text,
-      ),
-    );
-
-    final hopping = MouseRegion(
-      onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
-      child: AnimatedSlide(
-        offset: Offset(0, _hover && !widget.reduced ? -0.08 : 0),
-        duration: AppMotion.hover,
-        curve: AppMotion.spring,
-        child: letter,
-      ),
-    );
-
-    final delay = AppMotion.stagger * widget.index;
-    if (widget.reduced) {
-      return hopping.animate().fadeIn(delay: delay, duration: 300.ms);
-    }
-    return hopping
-        .animate()
-        .fadeIn(delay: delay, duration: 200.ms)
-        .slideY(
-          begin: -0.6,
-          end: 0,
-          delay: delay,
-          duration: AppMotion.big,
-          curve: AppMotion.spring,
-        );
   }
 }
 
@@ -228,7 +195,7 @@ class _StatusPill extends StatelessWidget {
           ),
         ],
       ),
-    ).animate().fadeIn(duration: 400.ms);
+    ).animate().fadeIn(duration: AppMotion.slow, curve: AppMotion.ease);
   }
 }
 
@@ -316,52 +283,74 @@ class HeroStats extends StatelessWidget {
             children: [
               for (final (i, t) in stats.indexed)
                 SizedBox(
-                      width: width,
-                      child: Tooltip(
-                        message: t.detail,
-                        waitDuration: const Duration(milliseconds: 250),
-                        child: Padding(
-                          padding: const EdgeInsets.only(right: AppSpacing.sm),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                t.value,
-                                // Tabular figures: +15% and −25% line up.
-                                style: AppText.display.copyWith(
-                                  fontSize: 34,
-                                  letterSpacing: AppText.tracking(34),
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                t.label,
-                                style: AppText.bodyMuted.copyWith(
-                                  fontSize: 13.5,
-                                  height: 1.35,
-                                ),
-                              ),
-                            ],
+                  width: width,
+                  child: Tooltip(
+                    message: t.detail,
+                    waitDuration: const Duration(milliseconds: 250),
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: AppSpacing.sm),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          CountUp(
+                            value: t.value,
+                            delay: Duration(milliseconds: 900 + 80 * i),
+                            // Tabular figures: +15% and −25% line up,
+                            // and the width holds while digits tick.
+                            style: AppText.display.copyWith(
+                              fontSize: 34,
+                              letterSpacing: AppText.tracking(34),
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
                           ),
-                        ),
+                          const SizedBox(height: 6),
+                          Text(
+                            t.label,
+                            style: AppText.bodyMuted.copyWith(
+                              fontSize: 13.5,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
                       ),
-                    )
-                    .animate()
-                    .fadeIn(delay: (1000 + 60 * i).ms, duration: 300.ms)
-                    .slideY(
-                      begin: 0.3,
-                      end: 0,
-                      delay: (1000 + 60 * i).ms,
-                      duration: AppMotion.big,
-                      curve: AppMotion.settle,
                     ),
+                  ),
+                ),
             ],
           ),
         );
       },
     );
   }
+}
+
+/// As the page scrolls, the name eases up and fades a little, so it hands
+/// off to the small name the nav writes in rather than just vanishing.
+class _ScrollOut extends StatelessWidget {
+  final ScrollController scroll;
+  final Widget child;
+
+  const _ScrollOut({required this.scroll, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: scroll,
+      child: child,
+      builder: (context, child) {
+        final offset = scroll.hasClients ? scroll.offset : 0.0;
+        final t = AppMotion.ease.transform((offset / 420).clamp(0.0, 1.0));
+        return Transform.translate(
+          offset: Offset(0, -56 * t),
+          child: Opacity(opacity: 1 - 0.75 * t, child: child),
+        );
+      },
+    );
+  }
+}
+
+extension _Let<T> on T {
+  R let<R>(R Function(T) f) => f(this);
 }
