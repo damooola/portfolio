@@ -1,11 +1,11 @@
 {
-    "name": "Damola Nelson — Flutter Engineer",
+    "name": "Damola Nelson — Flutter Mobile Engineer",
     "short_name": "Damola Nelson",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#111111",
     "theme_color": "#111111",
-    "description": "Flutter mobile engineer in Lagos. Live demos of offline-first sync, maps and OTP input, all built in Flutter.",
+    "description": "Flutter mobile engineer in Lagos building fintech and marketplace apps, with live demos you can try in the browser.",
     "prefer_related_applications": false,
     "icons": [
         {

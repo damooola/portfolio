@@ -6,6 +6,7 @@ import '../data/portfolio_data.dart';
 import '../services/music.dart';
 import '../services/sfx.dart';
 import '../theme/app_theme.dart';
+import 'dn_mark.dart';
 import 'now_playing.dart';
 
 class NavLink {
@@ -129,26 +130,9 @@ class _Monogram extends StatelessWidget {
         child: Semantics(
           label: '${ProfileData.name}, back to top',
           button: true,
-          child: Container(
-            width: 38,
-            height: 38,
-            alignment: Alignment.center,
-            // The monogram: a solid white tile with black initials, the same
-            // mark as the favicon, app icons and loading screen.
-            decoration: BoxDecoration(
-              color: AppColors.text,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              ProfileData.initials,
-              style: AppText.display.copyWith(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.6,
-                color: AppColors.night,
-              ),
-            ),
-          ),
+          // The drawn DN mark: draws itself on at load, retraces on hover.
+          // Same geometry as the loading screen and the icons.
+          child: const DnTile(size: 38),
         ),
       ),
     );

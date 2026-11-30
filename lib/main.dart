@@ -32,7 +32,7 @@ class PortfolioApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Damola Nelson — Flutter Engineer',
+      title: 'Damola Nelson — Flutter Mobile Engineer',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       // This is a website: arrows scroll, like Flutter's web defaults, rather

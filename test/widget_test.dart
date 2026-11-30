@@ -9,6 +9,7 @@ import 'package:visibility_detector/visibility_detector.dart';
 
 import 'package:portfolio/main.dart';
 import 'package:portfolio/data/portfolio_data.dart';
+import 'package:portfolio/widgets/dn_mark.dart';
 import 'package:portfolio/widgets/writing_section.dart';
 
 void main() {
@@ -161,7 +162,7 @@ Future<void> _pumpAt(WidgetTester tester, Size size) async {
 
   await tester.pumpWidget(const PortfolioApp());
   await _settle(tester);
-  expect(find.text(ProfileData.initials), findsWidgets);
+  expect(find.byType(DnTile), findsOneWidget);
 }
 
 Future<void> _scrollToBottom(WidgetTester tester) async {
