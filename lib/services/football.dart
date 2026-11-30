@@ -3,8 +3,9 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 /// Chelsea's last result and next fixture, live from TheSportsDB. Their
-/// free public key ("3") is meant for exactly this kind of use and allows
-/// browser requests, so there's no secret to hide.
+/// free public test key ("123") is meant for exactly this kind of use and
+/// allows browser requests, so there's no secret to hide. The old key "3"
+/// was permanently disabled and now answers 403, which left the tile empty.
 class Fixture {
   final String home;
   final String away;
@@ -68,7 +69,7 @@ class Football {
   Football._();
 
   static const team = 'Chelsea';
-  static const _base = 'https://www.thesportsdb.com/api/v1/json/3';
+  static const _base = 'https://www.thesportsdb.com/api/v1/json/123';
 
   static Future<ChelseaForm?>? _cached;
 
