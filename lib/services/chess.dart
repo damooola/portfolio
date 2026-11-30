@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -67,8 +68,14 @@ class Chess {
 
   static Future<ChessSnapshot?>? _cached;
 
+  /// Chess.com sometimes hangs for 10–30s before erroring, and a full load
+  /// is up to four requests in a row. Past this, give up and show the
+  /// fallback rather than a spinner that never stops.
+  static const _overall = Duration(seconds: 10);
+  static const _perRequest = Duration(seconds: 6);
+
   static Future<ChessSnapshot?> load(String username) =>
-      _cached ??= _fetch(username);
+      _cached ??= _fetch(username).timeout(_overall, onTimeout: () => null);
 
   static Future<ChessSnapshot?> _fetch(String username) async {
     try {
@@ -134,7 +141,7 @@ class Chess {
   }
 
   static Future<Map<String, dynamic>> _json(String url) async {
-    final response = await http.get(Uri.parse(url));
+    final response = await http.get(Uri.parse(url)).timeout(_perRequest);
     if (response.statusCode != 200) {
       throw StateError('HTTP ${response.statusCode}');
     }

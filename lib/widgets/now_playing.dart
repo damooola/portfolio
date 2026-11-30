@@ -372,10 +372,8 @@ class _NowTileState extends State<_NowTile> {
         color: open || _hover ? AppColors.raised : AppColors.surface,
         border: Border.all(
           color: widget.pinned
-              ? AppColors.blue
-              : (open || _hover
-                    ? AppColors.blue.withValues(alpha: 0.5)
-                    : AppColors.line),
+              ? AppColors.text.withValues(alpha: 0.6)
+              : (open || _hover ? AppColors.textMuted : AppColors.line),
           width: widget.pinned ? 1.5 : 1,
         ),
         borderRadius: BorderRadius.circular(14),
@@ -387,8 +385,9 @@ class _NowTileState extends State<_NowTile> {
             height: widget.compact ? 30 : 36,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.blueDeep,
+              color: AppColors.raised,
               borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.line),
             ),
             child: _glyph,
           ),
@@ -408,7 +407,7 @@ class _NowTileState extends State<_NowTile> {
                     style: AppText.monoLabel.copyWith(
                       fontSize: widget.compact ? 9 : 10,
                       color: hinting || (widget.pinned && _hover)
-                          ? AppColors.blue
+                          ? AppColors.text
                           : AppColors.textMuted,
                     ),
                   ),
@@ -427,7 +426,7 @@ class _NowTileState extends State<_NowTile> {
             child: Icon(
               Icons.expand_more_rounded,
               size: 20,
-              color: open || _hover ? AppColors.blue : AppColors.textMuted,
+              color: open || _hover ? AppColors.text : AppColors.textMuted,
             ),
           ),
         ],
@@ -552,10 +551,10 @@ class _PanelLink extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
-            color: primary ? AppColors.blue : Colors.transparent,
+            color: primary ? AppColors.text : Colors.transparent,
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: primary ? AppColors.blue : AppColors.line,
+              color: primary ? AppColors.text : AppColors.line,
             ),
           ),
           child: Text(
@@ -563,7 +562,7 @@ class _PanelLink extends StatelessWidget {
             style: AppText.body.copyWith(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: Colors.white,
+              color: primary ? AppColors.night : AppColors.text,
             ),
           ),
         ),
@@ -578,7 +577,10 @@ Widget _loading() => const SizedBox(
     child: SizedBox(
       width: 18,
       height: 18,
-      child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.blue),
+      child: CircularProgressIndicator(
+        strokeWidth: 2,
+        color: AppColors.textMuted,
+      ),
     ),
   ),
 );
@@ -621,6 +623,23 @@ class _LastWinPanel extends StatelessWidget {
         final win = snap.data?.lastWin;
         if (snap.connectionState != ConnectionState.done) {
           return _PanelCard(child: _loading());
+        }
+        // No data at all means Chess.com didn't answer (outage or timeout),
+        // which is different from answering with no recent win.
+        if (snap.data == null) {
+          return const _PanelCard(
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Chess.com isn\'t answering right now. My games are '
+                    'still on my profile.',
+                  ),
+                ),
+                _PanelLink(label: 'Profile', url: profile),
+              ],
+            ),
+          );
         }
         if (win == null) {
           return const _PanelCard(
@@ -749,12 +768,12 @@ class _PlaylistPanel extends StatelessWidget {
             width: 112,
             height: 112,
             child: p.cover == null
-                ? const ColoredBox(color: AppColors.blueDeep)
+                ? const ColoredBox(color: AppColors.raised)
                 : Image.network(
                     p.cover!,
                     fit: BoxFit.cover,
                     errorBuilder: (_, _, _) =>
-                        const ColoredBox(color: AppColors.blueDeep),
+                        const ColoredBox(color: AppColors.raised),
                   ),
           ),
         );
@@ -809,7 +828,7 @@ class _PlaylistPanel extends StatelessWidget {
                           value: progress,
                           minHeight: 3,
                           backgroundColor: AppColors.raised,
-                          color: AppColors.blue,
+                          color: AppColors.text,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -917,18 +936,14 @@ class _RoundButton extends StatelessWidget {
               width: size,
               height: size,
               decoration: BoxDecoration(
-                color: primary ? AppColors.blue : AppColors.raised,
+                color: primary ? AppColors.text : AppColors.raised,
                 shape: BoxShape.circle,
-                boxShadow: primary
-                    ? [
-                        BoxShadow(
-                          color: AppColors.blue.withValues(alpha: 0.4),
-                          blurRadius: 14,
-                        ),
-                      ]
-                    : null,
               ),
-              child: Icon(icon, size: primary ? 24 : 18, color: Colors.white),
+              child: Icon(
+                icon,
+                size: primary ? 24 : 18,
+                color: primary ? AppColors.night : AppColors.text,
+              ),
             ),
           ),
         ),
@@ -979,7 +994,7 @@ class _TrackRowState extends State<_TrackRow> {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             decoration: BoxDecoration(
               color: widget.current
-                  ? AppColors.blue.withValues(alpha: 0.12)
+                  ? AppColors.raised
                   : (_hover ? AppColors.raised : Colors.transparent),
               borderRadius: BorderRadius.circular(8),
             ),
@@ -1011,9 +1026,7 @@ class _TrackRowState extends State<_TrackRow> {
                         TextSpan(
                           text: t.title,
                           style: TextStyle(
-                            color: widget.current
-                                ? AppColors.blue
-                                : AppColors.text,
+                            color: AppColors.text,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -1174,8 +1187,9 @@ class _Scoreline extends StatelessWidget {
           margin: const EdgeInsets.symmetric(horizontal: 12),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
-            color: AppColors.blueDeep,
+            color: AppColors.raised,
             borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: AppColors.line),
           ),
           child: Text(
             '${match.homeScore} – ${match.awayScore}',
@@ -1217,8 +1231,9 @@ class _LearningPanel extends StatelessWidget {
                     height: 40,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: AppColors.blueDeep,
+                      color: AppColors.raised,
                       borderRadius: BorderRadius.circular(11),
+                      border: Border.all(color: AppColors.line),
                     ),
                     child: Text(
                       badge,
