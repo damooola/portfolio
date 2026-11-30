@@ -2,7 +2,6 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import '../data/portfolio_data.dart';
 import '../services/music.dart';
 import '../services/sfx.dart';
 import '../theme/app_theme.dart';
@@ -80,22 +79,21 @@ class NavBar extends StatelessWidget implements PreferredSizeWidget {
                   height: preferredSize.height,
                   child: Row(
                     children: [
-                      _Monogram(onTap: onHome),
-                      // The name (when shown) and the gap before the links
-                      // share one slot, so the links stay pinned right.
+                      // The logo: the drawn DN that unfolds into the name
+                      // once the hero name scrolls away (and plays a few
+                      // verbs on hover). It takes the slot before the links
+                      // so they stay pinned right.
                       Expanded(
                         child: Align(
                           alignment: Alignment.centerLeft,
-                          child: scroll != null && heroNameKey != null
-                              ? _ScrolledName(
-                                  scroll: scroll!,
-                                  heroNameKey: heroNameKey!,
-                                  navBottom:
-                                      MediaQuery.paddingOf(context).top +
-                                      preferredSize.height,
-                                  onTap: onHome,
-                                )
-                              : null,
+                          child: DnWordmark(
+                            scroll: scroll,
+                            heroNameKey: heroNameKey,
+                            navBottom:
+                                MediaQuery.paddingOf(context).top +
+                                preferredSize.height,
+                            onTap: onHome,
+                          ),
                         ),
                       ),
                       _NavLinks(
@@ -110,29 +108,6 @@ class NavBar extends StatelessWidget implements PreferredSizeWidget {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Monogram extends StatelessWidget {
-  final VoidCallback onTap;
-
-  const _Monogram({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Semantics(
-          label: '${ProfileData.name}, back to top',
-          button: true,
-          // The drawn DN mark: draws itself on at load, retraces on hover.
-          // Same geometry as the loading screen and the icons.
-          child: const DnTile(size: 38),
         ),
       ),
     );
@@ -303,100 +278,6 @@ class NowPlayingPill extends StatelessWidget {
                     ),
                   ),
                 ),
-        );
-      },
-    );
-  }
-}
-
-/// "Damola Nelson" beside the logo, tied to scroll position rather than a
-/// timer: as the hero name slides under the nav, the letters rise in one by
-/// one; scroll back up and they sink away again.
-class _ScrolledName extends StatelessWidget {
-  final ScrollController scroll;
-  final GlobalKey heroNameKey;
-  final double navBottom;
-  final VoidCallback onTap;
-
-  const _ScrolledName({
-    required this.scroll,
-    required this.heroNameKey,
-    required this.navBottom,
-    required this.onTap,
-  });
-
-  /// 0 while the hero name is fully visible below the nav, 1 once it has
-  /// completely passed under it.
-  double _progress() {
-    final box = heroNameKey.currentContext?.findRenderObject();
-    if (box is! RenderBox || !box.attached || !box.hasSize) return 0;
-    final top = box.localToGlobal(Offset.zero).dy;
-    final height = box.size.height;
-    if (height <= 0) return 0;
-    return ((navBottom - top) / height).clamp(0.0, 1.0);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final reduced = AppMotion.reduced(context);
-    const name = ProfileData.name;
-    const stagger = 5.0; // how many letters are mid-animation at once
-
-    return ListenableBuilder(
-      listenable: scroll,
-      builder: (context, _) {
-        final p = _progress();
-        if (p == 0) return const SizedBox.shrink();
-
-        return Semantics(
-          label: name,
-          button: true,
-          excludeSemantics: true,
-          child: MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: GestureDetector(
-              onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 12),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (var i = 0; i < name.length; i++)
-                        Builder(
-                          builder: (context) {
-                            // Each letter has its own slice of the scroll.
-                            final t = reduced
-                                ? p
-                                : ((p * (name.length + stagger) - i) / stagger)
-                                      .clamp(0.0, 1.0);
-                            final eased = Curves.easeOutCubic.transform(t);
-                            return Opacity(
-                              opacity: eased,
-                              child: Transform.translate(
-                                offset: Offset(
-                                  0,
-                                  reduced ? 0 : (1 - eased) * 14,
-                                ),
-                                child: Text(
-                                  name[i],
-                                  style: AppText.display.copyWith(
-                                    fontSize: 18,
-                                    letterSpacing: -0.2,
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
         );
       },
     );

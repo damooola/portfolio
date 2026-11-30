@@ -7,6 +7,7 @@ import 'theme/app_theme.dart';
 import 'widgets/after_hours_section.dart';
 import 'widgets/career_section.dart';
 import 'widgets/confetti.dart';
+import 'widgets/dn_mark.dart';
 import 'widgets/contact_section.dart';
 import 'widgets/hero_section.dart';
 import 'widgets/nav_bar.dart';
@@ -144,6 +145,7 @@ class _PortfolioHomeState extends State<PortfolioHome> {
       _konamiProgress = 0;
       Sfx.play(Sound.ding);
       showConfetti(context);
+      DnWordmark.celebrate.value++; // the logo squints happily
       showToast(
         context,
         'Blue is the colour',

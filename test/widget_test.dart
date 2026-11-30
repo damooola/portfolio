@@ -162,7 +162,7 @@ Future<void> _pumpAt(WidgetTester tester, Size size) async {
 
   await tester.pumpWidget(const PortfolioApp());
   await _settle(tester);
-  expect(find.byType(DnTile), findsOneWidget);
+  expect(find.byType(DnWordmark), findsOneWidget);
 }
 
 Future<void> _scrollToBottom(WidgetTester tester) async {
