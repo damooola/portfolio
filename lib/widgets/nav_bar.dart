@@ -129,16 +129,19 @@ class _Monogram extends StatelessWidget {
             width: 38,
             height: 38,
             alignment: Alignment.center,
+            // The monogram: a solid white tile with black initials, the same
+            // mark as the favicon, app icons and loading screen.
             decoration: BoxDecoration(
-              color: AppColors.blueDeep,
+              color: AppColors.text,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.blue.withValues(alpha: 0.5)),
             ),
             child: Text(
               ProfileData.initials,
               style: AppText.display.copyWith(
                 fontSize: 16,
-                letterSpacing: -0.3,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.6,
+                color: AppColors.night,
               ),
             ),
           ),
@@ -185,7 +188,7 @@ class _NavTextState extends State<_NavText> {
               margin: const EdgeInsets.only(top: 3),
               height: 1.5,
               width: _hover ? 18 : 0,
-              color: AppColors.blue,
+              color: AppColors.text,
             ),
           ],
         ),
@@ -209,9 +212,7 @@ class SoundToggle extends StatelessWidget {
           onPressed: Sfx.toggle,
           visualDensity: VisualDensity.compact,
           style: IconButton.styleFrom(
-            backgroundColor: on
-                ? AppColors.blue.withValues(alpha: 0.18)
-                : Colors.transparent,
+            backgroundColor: on ? AppColors.raised : Colors.transparent,
             side: const BorderSide(color: AppColors.line),
           ),
           icon: AnimatedSwitcher(
@@ -222,7 +223,7 @@ class SoundToggle extends StatelessWidget {
               on ? Icons.volume_up_rounded : Icons.volume_off_rounded,
               key: ValueKey(on),
               size: 18,
-              color: on ? AppColors.blue : AppColors.textMuted,
+              color: on ? AppColors.text : AppColors.textMuted,
             ),
           ),
         ),
@@ -269,11 +270,9 @@ class NowPlayingPill extends StatelessWidget {
                             height: 34,
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                             decoration: BoxDecoration(
-                              color: AppColors.blue.withValues(alpha: 0.14),
+                              color: AppColors.surface,
                               borderRadius: BorderRadius.circular(999),
-                              border: Border.all(
-                                color: AppColors.blue.withValues(alpha: 0.5),
-                              ),
+                              border: Border.all(color: AppColors.line),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,

@@ -7,75 +7,67 @@ import '../theme/app_theme.dart';
 import 'responsive_section.dart';
 import 'reveal.dart';
 
-/// A short row of things built on the side, under Work: name, one line,
-/// what it's built with, and the live link.
+/// Side projects on narrow screens, as their own block under Work. When
+/// Work is side by side, [SideProjectsList] sits in its left column instead
+/// and this renders nothing.
 class SideProjectsSection extends StatelessWidget {
   const SideProjectsSection({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    if (width >= AppBreakpoints.tablet) return const SizedBox.shrink();
+    return const ResponsiveSection(child: SideProjectsList());
+  }
+}
+
+/// A small heading, then one row per side project between hairlines:
+/// name, one line, what it's built with, and the live link.
+class SideProjectsList extends StatelessWidget {
+  const SideProjectsList({super.key});
+
+  @override
+  Widget build(BuildContext context) {
     const projects = SideProjectsData.projects;
     if (projects.isEmpty) return const SizedBox.shrink();
-    return ResponsiveSection(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.sm,
-            runSpacing: 4,
-            children: [
-              Text(
-                'Side projects',
-                style: AppText.heading.copyWith(fontSize: 24),
-              ),
-              Text(
-                'Small things, live and clickable',
-                style: AppText.monoLabel.copyWith(fontSize: 11),
-              ),
-            ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // A real subheading: the section titles' display face, one step down.
+        Text(
+          'Side projects',
+          style: AppText.display.copyWith(
+            fontSize: 36,
+            letterSpacing: AppText.tracking(36),
           ),
-          const SizedBox(height: AppSpacing.md),
-          LayoutBuilder(
-            builder: (context, box) {
-              const gap = AppSpacing.sm;
-              final columns = box.maxWidth >= 980
-                  ? 3
-                  : (box.maxWidth >= 600 ? 2 : 1);
-              final width = ((box.maxWidth - gap * (columns - 1)) / columns)
-                  .floorToDouble();
-              return Wrap(
-                spacing: gap,
-                runSpacing: gap,
-                children: [
-                  for (var i = 0; i < projects.length; i++)
-                    Reveal(
-                      delay: Duration(milliseconds: 60 * i),
-                      child: SizedBox(
-                        width: width,
-                        child: _SideProjectCard(project: projects[i]),
-                      ),
-                    ),
-                ],
-              );
-            },
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          'Small things, live and clickable.',
+          style: AppText.bodyMuted.copyWith(fontSize: 17),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        for (var i = 0; i < projects.length; i++)
+          Reveal(
+            delay: Duration(milliseconds: 60 * i),
+            child: _SideProjectRow(project: projects[i]),
           ),
-        ],
-      ),
+        Container(height: 1, color: AppColors.line),
+      ],
     );
   }
 }
 
-class _SideProjectCard extends StatefulWidget {
+class _SideProjectRow extends StatefulWidget {
   final SideProject project;
 
-  const _SideProjectCard({required this.project});
+  const _SideProjectRow({required this.project});
 
   @override
-  State<_SideProjectCard> createState() => _SideProjectCardState();
+  State<_SideProjectRow> createState() => _SideProjectRowState();
 }
 
-class _SideProjectCardState extends State<_SideProjectCard> {
+class _SideProjectRowState extends State<_SideProjectRow> {
   bool _hover = false;
 
   @override
@@ -93,15 +85,11 @@ class _SideProjectCardState extends State<_SideProjectCard> {
             Sfx.play(Sound.click);
             launchUrl(Uri.parse(p.url), webOnlyWindowName: '_blank');
           },
-          child: AnimatedContainer(
-            duration: AppMotion.hover,
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              color: _hover ? AppColors.raised : AppColors.surface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: _hover ? AppColors.blue : AppColors.line,
-              ),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 20),
+            decoration: const BoxDecoration(
+              color: Colors.transparent, // whole row is the hit target
+              border: Border(top: BorderSide(color: AppColors.line)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -111,7 +99,7 @@ class _SideProjectCardState extends State<_SideProjectCard> {
                     Expanded(
                       child: Text(
                         p.name,
-                        style: AppText.heading.copyWith(fontSize: 19),
+                        style: AppText.heading.copyWith(fontSize: 18),
                       ),
                     ),
                     AnimatedSlide(
@@ -120,51 +108,22 @@ class _SideProjectCardState extends State<_SideProjectCard> {
                       child: Icon(
                         Icons.north_east_rounded,
                         size: 18,
-                        color: _hover ? AppColors.blue : AppColors.textMuted,
+                        color: _hover ? AppColors.text : AppColors.textMuted,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.xs),
+                const SizedBox(height: 6),
                 Text(
                   p.blurb,
-                  style: AppText.bodyMuted.copyWith(
-                    fontSize: 14.5,
-                    height: 1.5,
-                  ),
+                  style: AppText.bodyMuted.copyWith(fontSize: 15, height: 1.5),
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (final t in p.builtWith)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.night,
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: AppColors.line),
-                        ),
-                        child: Text(
-                          t,
-                          style: AppText.mono.copyWith(
-                            fontSize: 11.5,
-                            color: AppColors.textMuted,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.xs),
                 Text(
-                  p.host,
-                  style: AppText.mono.copyWith(
-                    fontSize: 12,
-                    color: _hover ? AppColors.blue : AppColors.textMuted,
+                  '${p.host}  ·  ${p.builtWith.join(' · ')}',
+                  style: AppText.bodyMuted.copyWith(
+                    fontSize: 13.5,
+                    color: _hover ? AppColors.text : AppColors.textMuted,
                   ),
                 ),
               ],

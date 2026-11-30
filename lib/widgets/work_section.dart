@@ -16,10 +16,14 @@ import 'responsive_section.dart';
 import 'reveal.dart';
 import 'section_header.dart';
 import 'shortcut_sheet.dart';
+import 'side_projects_section.dart';
 
-/// Three projects, each paired with a live demo in a phone frame. The
+/// Projects as rows, each paired with a live demo in a phone frame. The
 /// phone tilts toward the cursor, and switching projects slides the screen
 /// across like an app switcher.
+///
+/// Side by side, the left column also carries the side projects: the phone
+/// is tall, and two rows alone left a big empty block beside it.
 ///
 /// [selected] is owned by the page so the arrow keys can drive it too.
 class WorkSection extends StatelessWidget {
@@ -72,7 +76,18 @@ class WorkSection extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(child: Reveal(child: list)),
+                    Expanded(
+                      child: Reveal(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            list,
+                            const SizedBox(height: AppSpacing.xl),
+                            const SideProjectsList(),
+                          ],
+                        ),
+                      ),
+                    ),
                     const SizedBox(width: AppSpacing.xl),
                     Reveal(
                       delay: const Duration(milliseconds: 120),
@@ -119,14 +134,14 @@ class _ProjectList extends StatelessWidget {
             compact: compact,
             onTap: () => onSelect(i),
           ),
-          const SizedBox(height: AppSpacing.sm),
           if (inline != null && i == selected) ...[
             Center(child: inline!),
             const SizedBox(height: AppSpacing.lg),
           ],
         ],
+        Container(height: 1, color: AppColors.line),
         if (!compact) ...[
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: AppSpacing.md),
           Row(
             children: [
               const KeyCap('←', size: 11),
@@ -189,27 +204,14 @@ class _ProjectTileState extends State<_ProjectTile> {
         onExit: (_) => setState(() => _hover = false),
         child: GestureDetector(
           onTap: widget.onTap,
-          child: AnimatedContainer(
-            duration: AppMotion.hover,
-            curve: AppMotion.settle,
-            padding: EdgeInsets.all(
-              widget.compact ? AppSpacing.sm : AppSpacing.md,
+          // A row between hairlines, not a card: the phone is the only box.
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              vertical: widget.compact ? AppSpacing.md : 28,
             ),
-            decoration: BoxDecoration(
-              color: selected || _hover ? AppColors.raised : AppColors.surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: selected ? AppColors.blue : AppColors.line,
-                width: selected ? 1.5 : 1,
-              ),
-              boxShadow: selected
-                  ? [
-                      BoxShadow(
-                        color: AppColors.blue.withValues(alpha: 0.18),
-                        blurRadius: 30,
-                      ),
-                    ]
-                  : null,
+            decoration: const BoxDecoration(
+              color: Colors.transparent, // whole row is the hit target
+              border: Border(top: BorderSide(color: AppColors.line)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -220,16 +222,21 @@ class _ProjectTileState extends State<_ProjectTile> {
                       (widget.index + 1).toString().padLeft(2, '0'),
                       style: AppText.mono.copyWith(
                         fontSize: 13,
-                        color: selected ? AppColors.blue : AppColors.textMuted,
+                        color: AppColors.textMuted,
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
-                      child: Text(
-                        p.name,
+                      child: AnimatedDefaultTextStyle(
+                        duration: AppMotion.hover,
                         style: AppText.heading.copyWith(
-                          fontSize: widget.compact ? 19 : 23,
+                          fontSize: widget.compact ? 22 : 28,
+                          letterSpacing: AppText.tracking(28) / 2,
+                          color: selected || _hover
+                              ? AppColors.text
+                              : AppColors.textMuted,
                         ),
+                        child: Text(p.name),
                       ),
                     ),
                     AnimatedRotation(
@@ -239,20 +246,20 @@ class _ProjectTileState extends State<_ProjectTile> {
                       child: Icon(
                         Icons.arrow_forward,
                         size: 18,
-                        color: selected ? AppColors.blue : AppColors.textMuted,
+                        color: selected ? AppColors.text : AppColors.textMuted,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 Padding(
-                  padding: EdgeInsets.only(left: widget.compact ? 0 : 33),
+                  padding: EdgeInsets.only(left: widget.compact ? 0 : 36),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${p.org.toUpperCase()} · ${p.period}',
-                        style: AppText.monoLabel.copyWith(fontSize: 11),
+                        '${p.org} · ${p.period.toLowerCase()}',
+                        style: AppText.bodyMuted.copyWith(fontSize: 14),
                       ),
                       // Details only on the open project, to keep one idea on screen.
                       AnimatedSize(
@@ -267,18 +274,50 @@ class _ProjectTileState extends State<_ProjectTile> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
+                                    // Two-tone: the summary in white, what
+                                    // was built and the result in grey.
                                     Text(
                                       p.summary,
-                                      style: AppText.bodyMuted.copyWith(
-                                        fontSize: 15,
+                                      style: AppText.body.copyWith(
+                                        fontSize: 16,
+                                        height: 1.55,
                                       ),
                                     ),
                                     const SizedBox(height: AppSpacing.sm),
+                                    Text(
+                                      p.builtForReal,
+                                      style: AppText.bodyMuted.copyWith(
+                                        fontSize: 15,
+                                        height: 1.55,
+                                      ),
+                                    ),
+                                    const SizedBox(height: AppSpacing.sm),
+                                    Text(
+                                      p.result,
+                                      style: AppText.bodyMuted.copyWith(
+                                        fontSize: 15,
+                                        height: 1.55,
+                                      ),
+                                    ),
+                                    const SizedBox(height: AppSpacing.md),
                                     Wrap(
-                                      spacing: 6,
-                                      runSpacing: 6,
+                                      crossAxisAlignment:
+                                          WrapCrossAlignment.center,
+                                      spacing: AppSpacing.md,
+                                      runSpacing: AppSpacing.xs,
                                       children: [
-                                        for (final t in p.tags) _Tag(t),
+                                        Text(
+                                          p.tags.join('  ·  '),
+                                          style: AppText.bodyMuted.copyWith(
+                                            fontSize: 13.5,
+                                          ),
+                                        ),
+                                        if (p.linkUrl != null)
+                                          _TextLink(
+                                            label:
+                                                '${p.linkLabel ?? 'Read more'} ↗',
+                                            url: p.linkUrl!,
+                                          ),
                                       ],
                                     ),
                                   ],
@@ -298,29 +337,7 @@ class _ProjectTileState extends State<_ProjectTile> {
   }
 }
 
-class _Tag extends StatelessWidget {
-  final String label;
-
-  const _Tag(this.label);
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: AppColors.night,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.line),
-      ),
-      child: Text(
-        label,
-        style: AppText.mono.copyWith(fontSize: 11, color: AppColors.textMuted),
-      ),
-    );
-  }
-}
-
-/// The phone, plus the two lines under it.
+/// The demo switcher and the phone.
 class _PhoneColumn extends StatefulWidget {
   final int index;
   final Project project;
@@ -383,32 +400,6 @@ class _PhoneColumnState extends State<_PhoneColumn> {
             const SizedBox(height: AppSpacing.sm),
           ],
           if (isMobile) phone else Center(child: _TiltOnHover(child: phone)),
-          const SizedBox(height: AppSpacing.md),
-          AnimatedSwitcher(
-            duration: AppMotion.hover,
-            child: Column(
-              key: ValueKey(index),
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  project.builtForReal,
-                  style: AppText.body.copyWith(fontSize: 14, height: 1.5),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  project.result,
-                  style: AppText.bodyMuted.copyWith(fontSize: 14, height: 1.5),
-                ),
-                if (project.linkUrl != null) ...[
-                  const SizedBox(height: 6),
-                  _TextLink(
-                    label: '${project.linkLabel ?? 'Read more'} →',
-                    url: project.linkUrl!,
-                  ),
-                ],
-              ],
-            ),
-          ),
         ],
       ),
     );
@@ -466,7 +457,7 @@ class _DemoTabs extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(vertical: 7),
                             decoration: BoxDecoration(
                               color: i == selected
-                                  ? AppColors.blue
+                                  ? AppColors.text
                                   : Colors.transparent,
                               borderRadius: BorderRadius.circular(999),
                             ),
@@ -480,7 +471,7 @@ class _DemoTabs extends StatelessWidget {
                                     _icon(kind),
                                     size: 14,
                                     color: i == selected
-                                        ? Colors.white
+                                        ? AppColors.night
                                         : AppColors.textMuted,
                                   ),
                                   const SizedBox(width: 5),
@@ -490,7 +481,7 @@ class _DemoTabs extends StatelessWidget {
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                       color: i == selected
-                                          ? Colors.white
+                                          ? AppColors.night
                                           : AppColors.textMuted,
                                     ),
                                   ),

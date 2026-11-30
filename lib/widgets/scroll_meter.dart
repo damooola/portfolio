@@ -25,13 +25,7 @@ class ScrollProgressBar extends StatelessWidget {
           child: Container(
             height: 2,
             decoration: BoxDecoration(
-              color: AppColors.blue,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.blue.withValues(alpha: 0.6),
-                  blurRadius: 8,
-                ),
-              ],
+              color: AppColors.text.withValues(alpha: 0.7),
             ),
           ),
         ),

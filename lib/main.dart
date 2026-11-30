@@ -14,7 +14,6 @@ import 'widgets/scroll_meter.dart';
 import 'widgets/shortcut_sheet.dart';
 import 'widgets/side_projects_section.dart';
 import 'widgets/skills_section.dart';
-import 'widgets/spotlight.dart';
 import 'widgets/toast.dart';
 import 'widgets/work_section.dart';
 import 'widgets/writing_section.dart';
@@ -215,43 +214,41 @@ class _PortfolioHomeState extends State<PortfolioHome> {
         ],
         trailing: const [NowPlayingPill(), SoundToggle()],
       ),
-      body: CursorSpotlight(
-        child: Stack(
-          children: [
-            SingleChildScrollView(
-              controller: _scrollController,
-              child: Column(
-                children: [
-                  const SizedBox(height: 68),
-                  HeroSection(
-                    nameKey: _heroNameKey,
-                    onViewWork: () => _scrollTo(_workKey),
-                    onContact: () => _scrollTo(_contactKey),
-                  ),
-                  KeyedSubtree(
-                    key: _workKey,
-                    child: WorkSection(selected: _project),
-                  ),
-                  const SideProjectsSection(),
-                  KeyedSubtree(key: _careerKey, child: const CareerSection()),
-                  KeyedSubtree(key: _skillsKey, child: const SkillsSection()),
-                  KeyedSubtree(
-                    key: _afterHoursKey,
-                    child: const AfterHoursSection(),
-                  ),
-                  KeyedSubtree(key: _writingKey, child: const WritingSection()),
-                  KeyedSubtree(key: _contactKey, child: const ContactSection()),
-                ],
-              ),
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            controller: _scrollController,
+            child: Column(
+              children: [
+                const SizedBox(height: 68),
+                HeroSection(
+                  nameKey: _heroNameKey,
+                  onViewWork: () => _scrollTo(_workKey),
+                  onContact: () => _scrollTo(_contactKey),
+                ),
+                KeyedSubtree(
+                  key: _workKey,
+                  child: WorkSection(selected: _project),
+                ),
+                const SideProjectsSection(),
+                KeyedSubtree(key: _careerKey, child: const CareerSection()),
+                KeyedSubtree(key: _skillsKey, child: const SkillsSection()),
+                KeyedSubtree(
+                  key: _afterHoursKey,
+                  child: const AfterHoursSection(),
+                ),
+                KeyedSubtree(key: _writingKey, child: const WritingSection()),
+                KeyedSubtree(key: _contactKey, child: const ContactSection()),
+              ],
             ),
-            Positioned(
-              top: MediaQuery.paddingOf(context).top + 68,
-              left: 0,
-              right: 0,
-              child: ScrollProgressBar(controller: _scrollController),
-            ),
-          ],
-        ),
+          ),
+          Positioned(
+            top: MediaQuery.paddingOf(context).top + 68,
+            left: 0,
+            right: 0,
+            child: ScrollProgressBar(controller: _scrollController),
+          ),
+        ],
       ),
     );
   }

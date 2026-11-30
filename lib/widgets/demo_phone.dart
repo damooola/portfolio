@@ -140,10 +140,6 @@ class _DemoPhoneState extends State<DemoPhone> {
                 blurRadius: 60,
                 offset: const Offset(0, 30),
               ),
-              BoxShadow(
-                color: AppColors.blue.withValues(alpha: 0.12),
-                blurRadius: 80,
-              ),
             ],
           ),
           child: ClipRRect(

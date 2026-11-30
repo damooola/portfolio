@@ -25,8 +25,7 @@ class CareerSection extends StatelessWidget {
             index: '02',
             label: 'Career',
             title: 'Career log',
-            caption:
-                'Every save file so far, newest first. Dates match my LinkedIn.',
+            caption: 'Newest first. Dates match my LinkedIn.',
           ),
           for (var i = 0; i < roles.length; i++)
             Reveal(
@@ -85,19 +84,11 @@ class _RoleRowState extends State<_RoleRow> {
     final r = widget.role;
     final dates = '${r.start} — ${r.end}'.toUpperCase();
 
-    final card = AnimatedContainer(
-      duration: AppMotion.hover,
-      padding: EdgeInsets.all(widget.compact ? AppSpacing.sm : 20),
-      decoration: BoxDecoration(
-        color: _hover ? AppColors.raised : AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: r.current
-              ? AppColors.blue.withValues(alpha: 0.6)
-              : (_hover
-                    ? AppColors.blue.withValues(alpha: 0.35)
-                    : AppColors.line),
-        ),
+    // Plain text on the page, no card: the rail already groups each role.
+    final card = Padding(
+      padding: EdgeInsets.only(
+        top: widget.compact ? 14 : 16,
+        bottom: widget.compact ? AppSpacing.md : AppSpacing.lg,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -111,7 +102,7 @@ class _RoleRowState extends State<_RoleRow> {
             spacing: 8,
             runSpacing: 4,
             children: [
-              Text(r.title, style: AppText.heading.copyWith(fontSize: 19)),
+              Text(r.title, style: AppText.heading.copyWith(fontSize: 20)),
               _CompanyName(role: r),
               if (r.current)
                 Container(
@@ -137,39 +128,26 @@ class _RoleRowState extends State<_RoleRow> {
           const SizedBox(height: 2),
           Text(
             [?r.product, r.place].join(' · '),
-            style: AppText.monoLabel.copyWith(fontSize: 11),
+            style: AppText.bodyMuted.copyWith(fontSize: 14),
           ),
           const SizedBox(height: AppSpacing.xs),
+          // No max-width box here: IntrinsicHeight measures through it at
+          // full width and the row comes up a line short.
           Text(
             r.summary,
-            style: AppText.bodyMuted.copyWith(fontSize: 15, height: 1.55),
+            style: AppText.body.copyWith(
+              fontSize: 16,
+              height: 1.55,
+              color: _hover
+                  ? AppColors.text
+                  : AppColors.text.withValues(alpha: 0.85),
+            ),
           ),
           if (r.tags.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final t in r.tags)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.night,
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: AppColors.line),
-                    ),
-                    child: Text(
-                      t,
-                      style: AppText.mono.copyWith(
-                        fontSize: 11,
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                  ),
-              ],
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              r.tags.join('  ·  '),
+              style: AppText.bodyMuted.copyWith(fontSize: 13.5),
             ),
           ],
         ],
@@ -181,7 +159,7 @@ class _RoleRowState extends State<_RoleRow> {
       width: 28,
       child: Column(
         children: [
-          const SizedBox(height: 22),
+          const SizedBox(height: 24),
           if (r.current)
             const SizedBox(
               width: 12,
@@ -234,19 +212,13 @@ class _RoleRowState extends State<_RoleRow> {
               ),
             rail,
             const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: card,
-              ),
-            ),
+            Expanded(child: card),
           ],
         ),
       ),
     );
   }
 }
-
 
 /// "@ Company", linked to the company's site when there is one.
 class _CompanyName extends StatefulWidget {
@@ -265,12 +237,12 @@ class _CompanyNameState extends State<_CompanyName> {
   Widget build(BuildContext context) {
     final url = widget.role.url;
     final text = Text(
-      '@ ${widget.role.company}',
+      'at ${widget.role.company}',
       style: AppText.heading.copyWith(
-        fontSize: 19,
-        color: AppColors.blue,
+        fontSize: 20,
+        color: _hover ? AppColors.text : AppColors.textMuted,
         decoration: _hover ? TextDecoration.underline : null,
-        decorationColor: AppColors.blue,
+        decorationColor: AppColors.text,
       ),
     );
     if (url == null) return text;

@@ -136,10 +136,10 @@ class _EmailCardState extends State<_EmailCard> {
               widget.isMobile ? AppSpacing.md : AppSpacing.lg,
             ),
             decoration: BoxDecoration(
-              color: _hover ? AppColors.blueDeep : AppColors.surface,
+              color: _hover ? AppColors.raised : AppColors.surface,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: _hover ? AppColors.blue : AppColors.line,
+                color: _hover ? AppColors.textMuted : AppColors.line,
               ),
             ),
             child: Column(
@@ -258,17 +258,13 @@ class _LinkChipState extends State<_LinkChip> {
               color: _hover ? AppColors.raised : AppColors.surface,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: _hover ? AppColors.blue : AppColors.line,
+                color: _hover ? AppColors.textMuted : AppColors.line,
               ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  widget.icon,
-                  size: 20,
-                  color: _hover ? AppColors.blue : AppColors.text,
-                ),
+                Icon(widget.icon, size: 20, color: AppColors.text),
                 const SizedBox(width: 12),
                 Text(
                   widget.label,

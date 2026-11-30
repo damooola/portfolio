@@ -94,13 +94,8 @@ class HeroSection extends StatelessWidget {
           runSpacing: AppSpacing.sm,
           children: [
             PrimaryButton(
-              label: 'See the work',
-              icon: Icons.arrow_downward,
-              onTap: onViewWork,
-            ),
-            SecondaryButton(
               label: 'Resume',
-              icon: Icons.download_rounded,
+              icon: Icons.arrow_outward_rounded,
               onTap: () =>
                   ContactSection.open('assets/${ProfileData.resumeAssetPath}'),
             ),
@@ -161,11 +156,14 @@ class _DropLetterState extends State<_DropLetter> {
   Widget build(BuildContext context) {
     final letter = Text(
       widget.letter,
+      // Bold only here: the name is the one heavy moment on the page,
+      // section titles stay medium.
       style: AppText.display.copyWith(
         fontSize: widget.size,
+        fontWeight: FontWeight.w700,
         height: 0.92,
-        letterSpacing: -widget.size * 0.02,
-        color: _hover ? AppColors.blue : AppColors.text,
+        letterSpacing: AppText.tracking(widget.size) * 1.1,
+        color: _hover ? AppColors.textMuted : AppColors.text,
       ),
     );
 
@@ -217,7 +215,7 @@ class _StatusPill extends StatelessWidget {
           Flexible(
             child: Text(
               ProfileData.status,
-              style: AppText.mono.copyWith(fontSize: 13, color: AppColors.text),
+              style: AppText.body.copyWith(fontSize: 14, height: 1.3),
             ),
           ),
         ],
@@ -271,7 +269,7 @@ class PulsingDot extends StatelessWidget {
   }
 }
 
-/// The headline numbers, compact: big gold figure, a few words under it.
+/// The headline numbers, compact: big figure, a few words under it.
 /// Hover (or long-press) one for the full sentence. Every figure is from
 /// the resume.
 class HeroStats extends StatelessWidget {
@@ -322,16 +320,16 @@ class HeroStats extends StatelessWidget {
                               Text(
                                 t.value,
                                 style: AppText.display.copyWith(
-                                  fontSize: 30,
-                                  color: AppColors.gold,
-                                  letterSpacing: -0.5,
+                                  fontSize: 34,
+                                  letterSpacing: AppText.tracking(34),
                                 ),
                               ),
-                              const SizedBox(height: 2),
+                              const SizedBox(height: 6),
                               Text(
-                                t.label.toUpperCase(),
-                                style: AppText.monoLabel.copyWith(
-                                  fontSize: 10.5,
+                                t.label,
+                                style: AppText.bodyMuted.copyWith(
+                                  fontSize: 13.5,
+                                  height: 1.35,
                                 ),
                               ),
                             ],

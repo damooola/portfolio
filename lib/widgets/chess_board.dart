@@ -19,8 +19,10 @@ class ChessBoard extends StatelessWidget {
     this.flipped = false,
   });
 
-  static const _light = Color(0xFFB9C6EA);
-  static const _dark = Color(0xFF3A57A8);
+  static const _light = Color(0xFFEDEDED); // white squares
+  static const _dark = Color(
+    0xFF4A4A4A,
+  ); // charcoal: black pieces still read on it
 
   /// FEN letter to asset: uppercase is white, lowercase is black.
   static String _asset(String piece) {

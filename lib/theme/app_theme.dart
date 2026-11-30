@@ -5,16 +5,17 @@ import 'package:google_fonts/google_fonts.dart';
 /// spacing value here — nothing hardcoded in widgets — so the whole
 /// site stays visually consistent and easy to retheme from one place.
 ///
-/// "After Hours": night navy, one royal-blue accent, gold only for trophies.
+/// Neutral near-black, white and greys. Blue is for links and focus only;
+/// Chelsea blue and gold stay in the playful bits (After Hours, demos).
 class AppColors {
   AppColors._();
 
-  static const night = Color(0xFF0A0F1E); // page background
-  static const surface = Color(0xFF111831); // cards, phone frame body
-  static const raised = Color(0xFF19223F); // hovered cards, popovers
-  static const line = Color(0x14FFFFFF); // white @ 8% — borders, dividers
-  static const text = Color(0xFFE9EDF7); // main text
-  static const textMuted = Color(0xFF8B94AE); // captions, labels
+  static const night = Color(0xFF111111); // page background
+  static const surface = Color(0xFF181818); // cards, phone frame body
+  static const raised = Color(0xFF222222); // hovered cards, popovers
+  static const line = Color(0x1AFFFFFF); // white @ 10% — borders, dividers
+  static const text = Color(0xFFEDEDED); // main text
+  static const textMuted = Color(0xFF8E8E8E); // captions, labels
   static const blue = Color(0xFF3D6BFF); // accent: links, focus, cursor glow
   static const blueDeep = Color(0xFF034694); // Chelsea royal blue: big fills
   static const gold = Color(0xFFF2C14E); // trophies only
@@ -66,19 +67,24 @@ class AppMotion {
 class AppText {
   AppText._();
 
-  /// Hero name, section titles, player-card rating.
-  static TextStyle get display => GoogleFonts.bricolageGrotesque(
+  /// Hero name, section titles, player-card rating. Medium weight with
+  /// tight tracking: big type reads as confident, not loud.
+  static TextStyle get display => GoogleFonts.geist(
     color: AppColors.text,
-    fontWeight: FontWeight.w800,
+    fontWeight: FontWeight.w500,
     height: 1.0,
     letterSpacing: -0.5,
   );
 
-  static TextStyle get heading => GoogleFonts.bricolageGrotesque(
+  static TextStyle get heading => GoogleFonts.geist(
     color: AppColors.text,
-    fontWeight: FontWeight.w700,
-    height: 1.15,
+    fontWeight: FontWeight.w600,
+    height: 1.2,
+    letterSpacing: -0.3,
   );
+
+  /// Big type wants tighter tracking than small type.
+  static double tracking(double size) => -size * 0.04;
 
   static TextStyle get body => GoogleFonts.geist(
     color: AppColors.text,

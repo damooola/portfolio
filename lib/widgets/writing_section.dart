@@ -142,7 +142,8 @@ class _WritingSectionState extends State<WritingSection> {
                             scrollDirection: Axis.horizontal,
                             clipBehavior: Clip.none,
                             itemCount: shown.length,
-                            separatorBuilder: (_, _) => const SizedBox(width: gap),
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(width: gap),
                             itemBuilder: (_, i) => _ArticleCard(
                               key: ValueKey(shown[i].url),
                               article: shown[i],
@@ -262,14 +263,13 @@ class _MoreLinkState extends State<_MoreLink> {
             duration: AppMotion.hover,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
+              // Primary matches the site's one filled button: a white pill.
               color: widget.primary
-                  ? (_hover
-                        ? AppColors.blue
-                        : AppColors.blue.withValues(alpha: 0.9))
+                  ? (_hover ? Colors.white : AppColors.text)
                   : (_hover ? AppColors.raised : Colors.transparent),
               borderRadius: BorderRadius.circular(999),
               border: Border.all(
-                color: widget.primary ? AppColors.blue : AppColors.line,
+                color: widget.primary ? AppColors.text : AppColors.line,
               ),
             ),
             child: Row(
@@ -281,7 +281,7 @@ class _MoreLinkState extends State<_MoreLink> {
                     style: AppText.body.copyWith(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: widget.primary ? AppColors.night : AppColors.text,
                     ),
                   ),
                 ),
@@ -290,10 +290,10 @@ class _MoreLinkState extends State<_MoreLink> {
                   offset: Offset(_hover ? 0.25 : 0, 0),
                   duration: AppMotion.hover,
                   curve: AppMotion.spring,
-                  child: const Icon(
+                  child: Icon(
                     Icons.arrow_forward,
                     size: 16,
-                    color: Colors.white,
+                    color: widget.primary ? AppColors.night : AppColors.text,
                   ),
                 ),
               ],
@@ -368,16 +368,8 @@ class _ArticleCardState extends State<_ArticleCard> {
                 color: _hover ? AppColors.raised : AppColors.surface,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: _hover ? AppColors.blue : AppColors.line,
+                  color: _hover ? AppColors.textMuted : AppColors.line,
                 ),
-                boxShadow: _hover
-                    ? [
-                        BoxShadow(
-                          color: AppColors.blue.withValues(alpha: 0.15),
-                          blurRadius: 30,
-                        ),
-                      ]
-                    : null,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -390,7 +382,7 @@ class _ArticleCardState extends State<_ArticleCard> {
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.blueDeep,
+                          border: Border.all(color: AppColors.line),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -462,7 +454,7 @@ class _ArticleCardState extends State<_ArticleCard> {
                         child: Icon(
                           Icons.arrow_forward,
                           size: 18,
-                          color: _hover ? AppColors.blue : AppColors.textMuted,
+                          color: _hover ? AppColors.text : AppColors.textMuted,
                         ),
                       ),
                     ],
@@ -581,7 +573,9 @@ class _PersonalPhoneState extends State<_PersonalPhone> {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(32),
         border: Border.all(
-          color: _hover ? AppColors.blue : Colors.white.withValues(alpha: 0.14),
+          color: _hover
+              ? AppColors.textMuted
+              : Colors.white.withValues(alpha: 0.14),
           width: 1.5,
         ),
         boxShadow: [
@@ -625,7 +619,7 @@ class _PersonalPhoneState extends State<_PersonalPhone> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: _hover ? AppColors.blue : AppColors.raised,
+                    color: _hover ? AppColors.text : AppColors.raised,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
@@ -633,7 +627,7 @@ class _PersonalPhoneState extends State<_PersonalPhone> {
                     style: AppText.body.copyWith(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: _hover ? AppColors.night : Colors.white,
                     ),
                   ),
                 ),

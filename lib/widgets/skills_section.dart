@@ -185,13 +185,14 @@ BoxDecoration _cardDecoration() => BoxDecoration(
   gradient: const LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF0B5BD3), AppColors.blueDeep, Color(0xFF02234A)],
+    // Graphite, like a black-edition card: matches the site's greys.
+    colors: [Color(0xFF3A3A3A), Color(0xFF242424), Color(0xFF141414)],
     stops: [0, 0.5, 1],
   ),
-  border: Border.all(color: Colors.white.withValues(alpha: 0.22), width: 1.5),
+  border: Border.all(color: Colors.white.withValues(alpha: 0.18), width: 1.5),
   boxShadow: [
     BoxShadow(
-      color: AppColors.blue.withValues(alpha: 0.35),
+      color: Colors.black.withValues(alpha: 0.6),
       blurRadius: 50,
       offset: const Offset(0, 20),
     ),
@@ -500,7 +501,7 @@ class _CardBack extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF07326A), Color(0xFF021A38)],
+          colors: [Color(0xFF262626), Color(0xFF121212)],
         ),
       ),
       child: Column(
@@ -571,8 +572,8 @@ class _AttrBar extends StatelessWidget {
 
   Widget _bar(String name, int value, double t) {
     final shown = (value * t).round();
-    // Gold is reserved for trophies, so bars stay green and blue.
-    final color = value >= 85 ? AppColors.online : AppColors.blue;
+    // Top attributes in white, the rest in grey.
+    final color = value >= 85 ? AppColors.text : AppColors.textMuted;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

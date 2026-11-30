@@ -72,16 +72,10 @@ class PrimaryButton extends StatelessWidget {
       builder: (hover) => AnimatedContainer(
         duration: AppMotion.hover,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+        // Solid white pill, no glow: the one filled button on screen.
         decoration: BoxDecoration(
-          color: AppColors.blue,
+          color: hover ? Colors.white : AppColors.text,
           borderRadius: BorderRadius.circular(999),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.blue.withValues(alpha: hover ? 0.55 : 0.3),
-              blurRadius: hover ? 28 : 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -90,12 +84,12 @@ class PrimaryButton extends StatelessWidget {
               label,
               style: AppText.body.copyWith(
                 fontWeight: FontWeight.w600,
-                color: Colors.white,
+                color: AppColors.night,
               ),
             ),
             if (icon != null) ...[
               const SizedBox(width: 8),
-              Icon(icon, size: 18, color: Colors.white),
+              Icon(icon, size: 18, color: AppColors.night),
             ],
           ],
         ),
@@ -126,7 +120,7 @@ class SecondaryButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: hover ? AppColors.raised : Colors.transparent,
           border: Border.all(
-            color: hover ? AppColors.blue : AppColors.line,
+            color: hover ? AppColors.textMuted : AppColors.line,
             width: 1.2,
           ),
           borderRadius: BorderRadius.circular(999),

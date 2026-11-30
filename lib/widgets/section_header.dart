@@ -32,10 +32,7 @@ class SectionHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(
-                index,
-                style: AppText.monoLabel.copyWith(color: AppColors.blue),
-              ),
+              Text(index, style: AppText.monoLabel),
               Text('  /  ', style: AppText.monoLabel),
               Text(
                 label.toUpperCase(),
@@ -51,7 +48,7 @@ class SectionHeader extends StatelessWidget {
             style: AppText.display.copyWith(
               fontSize: size,
               height: 1.0,
-              letterSpacing: -size * 0.02,
+              letterSpacing: AppText.tracking(size),
             ),
           ),
           if (caption != null) ...[

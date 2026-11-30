@@ -4,11 +4,9 @@
 """
 from PIL import Image, ImageDraw, ImageFont
 
-NIGHT = (10, 15, 30)
-BLUE_DEEP = (3, 70, 148)
-BLUE = (61, 107, 255)
-TEXT = (233, 237, 247)
-FONT = 'C:/Windows/Fonts/segoeuib.ttf'
+NIGHT = (17, 17, 17)
+TEXT = (237, 237, 237)
+FONT = 'assets/google_fonts/Geist-Bold.ttf'  # the site's own font
 
 
 def monogram(size, maskable=False):
@@ -20,12 +18,13 @@ def monogram(size, maskable=False):
     # mark inside the central 80% safe zone.
     inset = int(s * (0.14 if maskable else 0.0))
     radius = int((s - 2 * inset) * 0.24)
+    # Solid white tile, black initials: the same mark as the nav logo.
     d.rounded_rectangle([inset, inset, s - inset - 1, s - inset - 1], radius=radius,
-                        fill=BLUE_DEEP, outline=BLUE, width=max(scale, s // 64))
+                        fill=TEXT)
     font = ImageFont.truetype(FONT, int((s - 2 * inset) * 0.44))
     box = d.textbbox((0, 0), 'DN', font=font)
     w, h = box[2] - box[0], box[3] - box[1]
-    d.text(((s - w) / 2 - box[0], (s - h) / 2 - box[1]), 'DN', font=font, fill=TEXT)
+    d.text(((s - w) / 2 - box[0], (s - h) / 2 - box[1]), 'DN', font=font, fill=NIGHT)
     return img.resize((size, size), Image.LANCZOS)
 
 
