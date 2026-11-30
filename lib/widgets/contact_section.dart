@@ -8,6 +8,7 @@ import 'responsive_section.dart';
 import 'reveal.dart';
 import 'section_header.dart';
 import 'toast.dart';
+import 'web_link.dart';
 
 class ContactSection extends StatelessWidget {
   const ContactSection({super.key});
@@ -35,7 +36,7 @@ class ContactSection extends StatelessWidget {
           const SectionHeader(
             index: '06',
             label: 'Contact',
-            title: 'Let\'s talk',
+            title: 'Let’s talk',
             caption:
                 'Hiring, building something, or just want to argue about '
                 'state management? My inbox is open.',
@@ -52,31 +53,31 @@ class ContactSection extends StatelessWidget {
                   icon: Icons.code,
                   label: 'GitHub',
                   detail: '@${ProfileData.githubHandle}',
-                  onTap: () => open(ProfileData.githubUrl),
+                  url: ProfileData.githubUrl,
                 ),
                 _LinkChip(
                   icon: Icons.work_outline,
                   label: 'LinkedIn',
                   detail: 'Connect',
-                  onTap: () => open(ProfileData.linkedinUrl),
+                  url: ProfileData.linkedinUrl,
                 ),
                 _LinkChip(
                   icon: Icons.edit_note,
                   label: 'Blog',
                   detail: 'Hashnode',
-                  onTap: () => open(ProfileData.blogUrl),
+                  url: ProfileData.blogUrl,
                 ),
                 _LinkChip(
                   icon: Icons.palette_outlined,
                   label: 'Behance',
                   detail: 'Design',
-                  onTap: () => open(ProfileData.behanceUrl),
+                  url: ProfileData.behanceUrl,
                 ),
                 _LinkChip(
                   icon: Icons.description_outlined,
                   label: 'Resume',
                   detail: 'PDF',
-                  onTap: () => open('assets/${ProfileData.resumeAssetPath}'),
+                  url: 'assets/${ProfileData.resumeAssetPath}',
                 ),
               ],
             ),
@@ -91,12 +92,12 @@ class ContactSection extends StatelessWidget {
             children: [
               Text(
                 'Built in Flutter, after hours.',
-                style: AppText.monoLabel.copyWith(fontSize: 11),
+                style: AppText.bodyMuted.copyWith(fontSize: 13),
               ),
               if (isMobile) const SizedBox(height: AppSpacing.xs),
               Text(
-                '© ${DateTime.now().year} ${ProfileData.name.toUpperCase()}',
-                style: AppText.monoLabel.copyWith(fontSize: 11),
+                '© ${DateTime.now().year} ${ProfileData.name}',
+                style: AppText.bodyMuted.copyWith(fontSize: 13),
               ),
             ],
           ),
@@ -149,7 +150,7 @@ class _EmailCardState extends State<_EmailCard> {
                   children: [
                     Text(
                       'EMAIL · CLICK TO COPY',
-                      style: AppText.monoLabel.copyWith(fontSize: 11),
+                      style: AppText.label.copyWith(fontSize: 11),
                     ),
                     const Spacer(),
                     AnimatedRotation(
@@ -217,83 +218,62 @@ class _EmailCardState extends State<_EmailCard> {
   }
 }
 
-class _LinkChip extends StatefulWidget {
+class _LinkChip extends StatelessWidget {
   final IconData icon;
   final String label;
   final String detail;
-  final VoidCallback onTap;
+  final String url;
 
   const _LinkChip({
     required this.icon,
     required this.label,
     required this.detail,
-    required this.onTap,
+    required this.url,
   });
 
   @override
-  State<_LinkChip> createState() => _LinkChipState();
-}
-
-class _LinkChipState extends State<_LinkChip> {
-  bool _hover = false;
-
-  @override
   Widget build(BuildContext context) {
-    return Semantics(
-      link: true,
-      label: widget.label,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          onTap: () {
-            Sfx.play(Sound.click);
-            widget.onTap();
-          },
-          child: AnimatedContainer(
-            duration: AppMotion.hover,
-            padding: const EdgeInsets.fromLTRB(16, 14, 20, 14),
-            decoration: BoxDecoration(
-              color: _hover ? AppColors.raised : AppColors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: _hover ? AppColors.textMuted : AppColors.line,
+    return WebLink(
+      url: url,
+      semanticLabel: label,
+      builder: (context, hover) => AnimatedContainer(
+        duration: AppMotion.hover,
+        padding: const EdgeInsets.fromLTRB(16, 14, 20, 14),
+        decoration: BoxDecoration(
+          color: hover ? AppColors.raised : AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: hover ? AppColors.textMuted : AppColors.line,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 20, color: AppColors.text),
+            const SizedBox(width: 12),
+            Text(
+              label,
+              style: AppText.body.copyWith(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              detail,
+              style: AppText.bodyMuted.copyWith(fontSize: 14, height: 1.2),
+            ),
+            AnimatedSlide(
+              offset: Offset(hover ? 0.3 : 0, 0),
+              duration: AppMotion.hover,
+              curve: AppMotion.spring,
+              child: const Padding(
+                padding: EdgeInsets.only(left: 6),
+                child: Icon(
+                  Icons.north_east,
+                  size: 14,
+                  color: AppColors.textMuted,
+                ),
               ),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(widget.icon, size: 20, color: AppColors.text),
-                const SizedBox(width: 12),
-                Text(
-                  widget.label,
-                  style: AppText.body.copyWith(fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  widget.detail,
-                  style: AppText.mono.copyWith(
-                    fontSize: 12,
-                    color: AppColors.textMuted,
-                  ),
-                ),
-                AnimatedSlide(
-                  offset: Offset(_hover ? 0.3 : 0, 0),
-                  duration: AppMotion.hover,
-                  curve: AppMotion.spring,
-                  child: const Padding(
-                    padding: EdgeInsets.only(left: 6),
-                    child: Icon(
-                      Icons.north_east,
-                      size: 14,
-                      color: AppColors.textMuted,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          ],
         ),
       ),
     );

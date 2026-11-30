@@ -380,7 +380,7 @@ class _ChargerState extends State<_Charger> {
               const SizedBox(width: 6),
               Text(
                 label,
-                style: AppText.monoLabel.copyWith(fontSize: 11, color: color),
+                style: AppText.label.copyWith(fontSize: 11, color: color),
               ),
             ],
           ),

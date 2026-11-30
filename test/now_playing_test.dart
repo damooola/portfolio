@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:portfolio/services/football.dart';
 import 'package:portfolio/services/music.dart';
 import 'package:portfolio/theme/app_theme.dart';
@@ -121,6 +122,9 @@ void main() {
         ),
       ),
     );
+    // Bundled fonts load in real time; finish them before measuring so no
+    // relayout is left pending when the test ends.
+    await tester.runAsync(GoogleFonts.pendingFonts);
     await tester.pump(const Duration(seconds: 1));
 
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
@@ -157,5 +161,8 @@ void main() {
       expect(panel.left, greaterThanOrEqualTo(40 - 0.5), reason: label);
       expect(panel.right, lessThanOrEqualTo(1160 + 0.5), reason: label);
     }
+    // Panels load their own fonts on first hover: let those land too.
+    await tester.runAsync(GoogleFonts.pendingFonts);
+    await tester.pump();
   });
 }

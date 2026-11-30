@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../data/portfolio_data.dart';
 import '../services/music.dart';
@@ -24,6 +25,9 @@ class NavBar extends StatelessWidget implements PreferredSizeWidget {
   final ScrollController? scroll;
   final GlobalKey? heroNameKey;
 
+  /// Label of the section on screen; its link reads as current.
+  final ValueListenable<String?>? active;
+
   const NavBar({
     super.key,
     required this.onHome,
@@ -31,6 +35,7 @@ class NavBar extends StatelessWidget implements PreferredSizeWidget {
     this.trailing = const [],
     this.scroll,
     this.heroNameKey,
+    this.active,
   });
 
   @override
@@ -93,7 +98,13 @@ class NavBar extends StatelessWidget implements PreferredSizeWidget {
                         ),
                       ),
                       for (final link in shown) ...[
-                        _NavText(link: link),
+                        ValueListenableBuilder(
+                          valueListenable: active ?? const _NoActive(),
+                          builder: (context, current, _) => _NavText(
+                            link: link,
+                            active: current == link.label,
+                          ),
+                        ),
                         SizedBox(
                           width: isMobile ? AppSpacing.sm : AppSpacing.md,
                         ),
@@ -153,8 +164,9 @@ class _Monogram extends StatelessWidget {
 
 class _NavText extends StatefulWidget {
   final NavLink link;
+  final bool active;
 
-  const _NavText({required this.link});
+  const _NavText({required this.link, this.active = false});
 
   @override
   State<_NavText> createState() => _NavTextState();
@@ -179,15 +191,17 @@ class _NavTextState extends State<_NavText> {
               style: AppText.body.copyWith(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
-                color: _hover ? AppColors.text : AppColors.textMuted,
+                color: _hover || widget.active
+                    ? AppColors.text
+                    : AppColors.textMuted,
               ),
             ),
             AnimatedContainer(
-              duration: AppMotion.hover,
+              duration: AppMotion.big,
               curve: AppMotion.settle,
               margin: const EdgeInsets.only(top: 3),
               height: 1.5,
-              width: _hover ? 18 : 0,
+              width: widget.active ? 18 : (_hover ? 10 : 0),
               color: AppColors.text,
             ),
           ],
@@ -416,4 +430,15 @@ class _ScrolledName extends StatelessWidget {
       },
     );
   }
+}
+
+/// Stand-in when no active section is tracked.
+class _NoActive implements ValueListenable<String?> {
+  const _NoActive();
+  @override
+  String? get value => null;
+  @override
+  void addListener(VoidCallback listener) {}
+  @override
+  void removeListener(VoidCallback listener) {}
 }

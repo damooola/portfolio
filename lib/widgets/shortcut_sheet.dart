@@ -3,6 +3,11 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../theme/app_theme.dart';
 
 /// Controller-style key cap.
+/// Flips on at the first key press. Keyboard hints only show once the
+/// visitor is actually using a keyboard; mouse and touch users never see
+/// them.
+final usingKeyboard = ValueNotifier(false);
+
 class KeyCap extends StatelessWidget {
   final String label;
   final double size;
@@ -128,7 +133,7 @@ Future<void> showShortcutSheet(BuildContext context) {
               Container(height: 1, color: AppColors.line),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                'There\'s one more. If you grew up with a controller, you know it.',
+                'There’s one more. If you grew up with a controller, you know it.',
                 style: AppText.bodyMuted.copyWith(fontSize: 13),
               ),
             ],

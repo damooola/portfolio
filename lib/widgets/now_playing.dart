@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../data/portfolio_data.dart';
 import '../services/chess.dart';
 import '../services/football.dart';
 import '../services/music.dart';
 import '../services/sfx.dart';
 import '../theme/app_theme.dart';
+import 'web_link.dart';
 import 'chess_board.dart';
 
 enum NowPanel { learning, chess, music, chelsea }
@@ -279,7 +279,7 @@ class _NowTileState extends State<_NowTile> {
     NowPanel.chess => 'MY LAST WIN',
     NowPanel.music => 'PLAY THE PLAYLIST',
     NowPanel.chelsea => 'SCORE + NEXT GAME',
-    NowPanel.learning => 'WHAT I\'M STUDYING',
+    NowPanel.learning => 'WHAT I’M STUDYING',
   };
 
   Widget get _glyph => switch (widget.panel) {
@@ -404,7 +404,7 @@ class _NowTileState extends State<_NowTile> {
                     key: ValueKey(label),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.monoLabel.copyWith(
+                    style: AppText.label.copyWith(
                       fontSize: widget.compact ? 9 : 10,
                       color: hinting || (widget.pinned && _hover)
                           ? AppColors.text
@@ -541,29 +541,22 @@ class _PanelLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: () {
-          Sfx.play(Sound.click);
-          launchUrl(Uri.parse(url), webOnlyWindowName: '_blank');
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          decoration: BoxDecoration(
-            color: primary ? AppColors.text : Colors.transparent,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color: primary ? AppColors.text : AppColors.line,
-            ),
-          ),
-          child: Text(
-            '$label ↗',
-            style: AppText.body.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: primary ? AppColors.night : AppColors.text,
-            ),
+    return WebLink(
+      url: url,
+      semanticLabel: label,
+      builder: (context, hover) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(
+          color: primary ? AppColors.text : Colors.transparent,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: primary ? AppColors.text : AppColors.line),
+        ),
+        child: Text(
+          '$label ↗',
+          style: AppText.body.copyWith(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: primary ? AppColors.night : AppColors.text,
           ),
         ),
       ),
@@ -632,7 +625,7 @@ class _LastWinPanel extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'Chess.com isn\'t answering right now. My games are '
+                    'Chess.com isn’t answering right now. My games are '
                     'still on my profile.',
                   ),
                 ),
@@ -664,7 +657,7 @@ class _LastWinPanel extends StatelessWidget {
           children: [
             Text(
               'LAST WIN',
-              style: AppText.monoLabel.copyWith(
+              style: AppText.label.copyWith(
                 fontSize: 10,
                 color: AppColors.online,
               ),
@@ -784,7 +777,7 @@ class _PlaylistPanel extends StatelessWidget {
           children: [
             Text(
               'PLAYLIST · ${p.tracks.length} TRACKS',
-              style: AppText.monoLabel.copyWith(fontSize: 10),
+              style: AppText.label.copyWith(fontSize: 10),
             ),
             const SizedBox(height: 2),
             Text(p.name, style: AppText.heading.copyWith(fontSize: 22)),
@@ -1076,7 +1069,7 @@ class _MatchPanel extends StatelessWidget {
           return _PanelCard(
             maxWidth: 560,
             child: Text(
-              'Couldn\'t reach the scores right now. Up the Chels anyway.',
+              'Couldn’t reach the scores right now. Up the Chels anyway.',
               style: AppText.bodyMuted.copyWith(fontSize: 14),
             ),
           );
@@ -1093,7 +1086,7 @@ class _MatchPanel extends StatelessWidget {
               if (last != null && last.played) ...[
                 Text(
                   'LAST RESULT',
-                  style: AppText.monoLabel.copyWith(fontSize: 10),
+                  style: AppText.label.copyWith(fontSize: 10),
                 ),
                 const SizedBox(height: 10),
                 _Scoreline(match: last),
@@ -1109,10 +1102,7 @@ class _MatchPanel extends StatelessWidget {
                   Container(height: 1, color: AppColors.line),
                   const SizedBox(height: 14),
                 ],
-                Text(
-                  'NEXT UP',
-                  style: AppText.monoLabel.copyWith(fontSize: 10),
-                ),
+                Text('NEXT UP', style: AppText.label.copyWith(fontSize: 10)),
                 const SizedBox(height: 6),
                 Text(
                   '${next.home} vs ${next.away}',
@@ -1217,7 +1207,7 @@ class _LearningPanel extends StatelessWidget {
         children: [
           Text(
             'CURRENTLY LEARNING',
-            style: AppText.monoLabel.copyWith(fontSize: 10),
+            style: AppText.label.copyWith(fontSize: 10),
           ),
           const SizedBox(height: 10),
           for (final (badge, title, detail) in NowPlayingData.learningItems)

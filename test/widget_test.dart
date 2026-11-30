@@ -54,10 +54,7 @@ void main() {
     await tester.tap(find.text('Work').first);
     await _settle(tester);
 
-    for (final project in const [
-      'NeoCash loan apps',
-      'Event marketplace',
-    ]) {
+    for (final project in const ['NeoCash loan apps', 'Event marketplace']) {
       await tester.tap(find.text(project));
       await _settle(tester);
     }
@@ -101,9 +98,9 @@ void main() {
   testWidgets('nav links land on sections and reveal them', (tester) async {
     await _pumpAt(tester, const Size(1440, 1500));
     for (final (link, title) in const [
-      ('Skills', 'Player profile'),
+      ('Skills', 'How I build'),
       ('Writing', 'Notes from the desk'),
-      ('Contact', "Let's talk"),
+      ('Contact', 'Let’s talk'),
     ]) {
       await tester.tap(find.text(link));
       await _settle(tester);

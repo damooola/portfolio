@@ -105,7 +105,17 @@ class AppText {
     fontFeatures: const [FontFeature.tabularFigures()],
   );
 
-  /// Small all-caps labels: section indexes, card fields, key hints.
+  /// Small uppercase eyebrow labels in the body face ("LAST WIN",
+  /// "LEARNING"). Mono is kept for code-like things only.
+  static TextStyle get label => GoogleFonts.geist(
+    color: AppColors.textMuted,
+    fontWeight: FontWeight.w600,
+    fontSize: 11,
+    letterSpacing: 0.9,
+  );
+
+  /// Mono labels: section indexes ("01 / WORK"), key hints, the shortcut
+  /// sheet. Code-ish things, not decoration.
   static TextStyle get monoLabel => GoogleFonts.geistMono(
     color: AppColors.textMuted,
     fontWeight: FontWeight.w500,
@@ -129,7 +139,7 @@ ThemeData buildAppTheme() {
     textTheme: GoogleFonts.geistTextTheme(ThemeData.dark().textTheme),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: AppColors.blue,
-      selectionColor: AppColors.blue.withValues(alpha: 0.35),
+      selectionColor: AppColors.text.withValues(alpha: 0.25),
     ),
   );
 }

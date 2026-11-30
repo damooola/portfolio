@@ -54,7 +54,7 @@ class NowPlayingData {
     (
       'Go',
       'Golang',
-      'I already ship Go on the backend at NeoCash, and I\'m still levelling '
+      'I already ship Go on the backend at NeoCash, and I’m still levelling '
           'up on the server side of the APIs my Flutter apps talk to.',
     ),
     (
@@ -223,13 +223,13 @@ class TrophiesData {
     ),
     Trophy(
       '98%',
-      'of Ajarra\'s commits',
-      'Wrote 694 of Ajarra\'s 707 commits, from first screen to both stores.',
+      'of Ajarra’s commits',
+      'Wrote 694 of Ajarra’s 707 commits, from first screen to both stores.',
     ),
     Trophy(
       '−40%',
       'crashes after an audit',
-      'Audited a crypto app\'s codebases and cut crashes by about 40%.',
+      'Audited a crypto app’s codebases and cut crashes by about 40%.',
     ),
     Trophy(
       '4',
@@ -244,43 +244,86 @@ class TrophiesData {
   ];
 }
 
-/// Football-game player card. Self-rated — tune the numbers to taste.
-class PlayerCardData {
-  // TODO: these ratings are a starting point — adjust them yourself.
-  static const overall = 86;
-  static const position = 'CAM';
-  static const role = 'Mobile';
-  static const nation = 'NGA';
-  static const club = 'Lagos';
-  static const form = ['W', 'W', 'W', 'D', 'W'];
+/// What I'm good at, each backed by work that proves it. Every claim here
+/// is already elsewhere on the site (projects, career, trophies): this
+/// section only gathers it by capability.
+class Capability {
+  final String title;
 
-  static const attributes = <(String, String, int)>[
-    ('FLT', 'Flutter', 90),
-    ('DRT', 'Dart', 88),
-    ('STM', 'State mgmt', 86),
-    ('API', 'APIs', 84),
-    ('TST', 'Testing', 80),
-    ('NAT', 'Native', 74),
+  /// One line on what the capability means in practice.
+  final String line;
+
+  /// The evidence: real numbers from real projects.
+  final String proof;
+  final List<String> tools;
+
+  /// A live demo in Work that shows it, if there is one.
+  final DemoKind? demo;
+
+  const Capability({
+    required this.title,
+    required this.line,
+    required this.proof,
+    required this.tools,
+    this.demo,
+  });
+}
+
+class CapabilitiesData {
+  static const items = <Capability>[
+    Capability(
+      title: 'Offline-first',
+      line: 'Apps that keep working with no signal and sync when it returns.',
+      proof:
+          'Main contributor to NeoCash’s field-agent app: 360 of its 448 '
+          'commits.',
+      tools: ['Drift', 'SQLCipher', 'Background sync'],
+      demo: DemoKind.offlineSync,
+    ),
+    Capability(
+      title: 'Real-time',
+      line: 'Chat and live updates that survive flaky networks.',
+      proof:
+          'Socket.IO chat with an offline queue and voice notes in Ajarra, '
+          'where I wrote 694 of 707 commits.',
+      tools: ['Socket.IO', 'BLoC', 'Firebase'],
+      demo: DemoKind.chat,
+    ),
+    Capability(
+      title: 'On-device vision',
+      line: 'Camera flows that guide people to a usable capture.',
+      proof:
+          'Guided face capture and location-aware address checks in the '
+          'NeoCash customer app.',
+      tools: ['ML Kit', 'Camera'],
+      demo: DemoKind.faceCheck,
+    ),
+    Capability(
+      title: 'Payments',
+      line: 'Checkout and payouts across African and global providers.',
+      proof:
+          'Four payment SDKs shipped: Paystack, Flutterwave, Razorpay and '
+          'Stripe.',
+      tools: ['Paystack', 'Flutterwave', 'Razorpay', 'Stripe'],
+    ),
+    Capability(
+      title: 'Stability',
+      line: 'Finding why apps crash, and making them stop.',
+      proof:
+          'Crashes down about 25% on NeoCash’s live loan app, and about 40% '
+          'after auditing a crypto app’s codebases.',
+      tools: ['Performance', 'Refactoring'],
+    ),
   ];
+}
 
-  /// Shown on the back, under the bars.
-  static const toolkit = [
-    'Riverpod',
-    'BLoC',
-    'Provider',
-    'Drift',
-    'SQLCipher',
-    'Isar',
-    'Hive',
-    'Firebase',
-    'Supabase',
-    'go_router',
-    'Freezed',
-    'Go',
-    'Kotlin',
-    'Java',
-    'GitHub Actions',
-    'Figma',
+/// The full stack, grouped so it reads as a stack rather than a tag cloud.
+class ToolkitData {
+  static const groups = <(String, List<String>)>[
+    ('State', ['Riverpod', 'BLoC', 'Provider', 'Freezed', 'go_router']),
+    ('Storage', ['Drift', 'Isar', 'Hive', 'SQLCipher']),
+    ('Backend', ['Go', 'Firebase', 'Supabase']),
+    ('Native & tooling', ['Kotlin', 'Java', 'GitHub Actions', 'Figma']),
   ];
 }
 
@@ -382,7 +425,7 @@ class CareerData {
     ),
     Role(
       title: 'Mobile Developer',
-      company: 'AJ\'s Rentals Ltd',
+      company: 'AJ’s Rentals Ltd',
       product: 'Ajarra',
       start: 'Jun 2025',
       end: 'May 2026',

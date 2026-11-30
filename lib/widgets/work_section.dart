@@ -1,6 +1,5 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../data/portfolio_data.dart';
 import '../demos/offline_sync_demo.dart';
 import '../demos/otp_demo.dart';
@@ -17,6 +16,7 @@ import 'reveal.dart';
 import 'section_header.dart';
 import 'shortcut_sheet.dart';
 import 'side_projects_section.dart';
+import 'web_link.dart';
 
 /// Projects as rows, each paired with a live demo in a phone frame. The
 /// phone tilts toward the cursor, and switching projects slides the screen
@@ -31,7 +31,28 @@ class WorkSection extends StatelessWidget {
 
   const WorkSection({super.key, required this.selected});
 
-  static void select(ValueNotifier<int> selected, int index) {
+  /// A demo another section asked to open (How I build's "See it" links).
+  /// The phone column switches to it once its project is showing. It stays
+  /// set until the visitor picks something else: Reveal rebuilds the phone
+  /// when Work scrolls into view, and the new phone must still see it.
+  static final demoRequest = ValueNotifier<DemoKind?>(null);
+
+  /// Opens the project that has [kind] and switches its phone to that demo.
+  static void showDemo(ValueNotifier<int> selected, DemoKind kind) {
+    final project = ProjectsData.projects.indexWhere(
+      (p) => p.demos.contains(kind),
+    );
+    if (project < 0) return;
+    demoRequest.value = kind;
+    select(selected, project, keepRequest: true);
+  }
+
+  static void select(
+    ValueNotifier<int> selected,
+    int index, {
+    bool keepRequest = false,
+  }) {
+    if (!keepRequest) demoRequest.value = null;
     final count = ProjectsData.projects.length;
     final next = index % count < 0 ? index % count + count : index % count;
     if (next == selected.value) return;
@@ -45,7 +66,9 @@ class WorkSection extends StatelessWidget {
     final sideBySide = width >= AppBreakpoints.tablet;
     final isMobile = AppBreakpoints.isMobile(width);
 
+    // Less air above: Work's title should peek in under the hero.
     return ResponsiveSection(
+      top: AppSpacing.xl,
       child: ValueListenableBuilder(
         valueListenable: selected,
         builder: (context, index, _) {
@@ -66,7 +89,7 @@ class WorkSection extends StatelessWidget {
               const SectionHeader(
                 index: '01',
                 label: 'Work',
-                title: 'Things I\'ve built',
+                title: 'Things I’ve built',
                 caption:
                     'The real apps belong to the companies I built them for, so '
                     'these are small working versions I rebuilt for this site. '
@@ -140,28 +163,42 @@ class _ProjectList extends StatelessWidget {
           ],
         ],
         Container(height: 1, color: AppColors.line),
-        if (!compact) ...[
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            children: [
-              const KeyCap('←', size: 11),
-              const SizedBox(width: 4),
-              const KeyCap('→', size: 11),
-              const SizedBox(width: 10),
-              Text(
-                'switch project',
-                style: AppText.monoLabel.copyWith(fontSize: 11),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              const KeyCap('?', size: 11),
-              const SizedBox(width: 10),
-              Text(
-                'all shortcuts',
-                style: AppText.monoLabel.copyWith(fontSize: 11),
-              ),
-            ],
+        if (!compact)
+          // Only once the visitor has pressed a key: mouse and touch users
+          // don't need keyboard hints cluttering the list.
+          ValueListenableBuilder(
+            valueListenable: usingKeyboard,
+            builder: (context, on, child) => AnimatedSize(
+              duration: AppMotion.hover,
+              alignment: Alignment.topLeft,
+              child: on ? child : const SizedBox(width: double.infinity),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  children: [
+                    const KeyCap('←', size: 11),
+                    const SizedBox(width: 4),
+                    const KeyCap('→', size: 11),
+                    const SizedBox(width: 10),
+                    Text(
+                      'switch project',
+                      style: AppText.bodyMuted.copyWith(fontSize: 13),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    const KeyCap('?', size: 11),
+                    const SizedBox(width: 10),
+                    Text(
+                      'all shortcuts',
+                      style: AppText.bodyMuted.copyWith(fontSize: 13),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ],
       ],
     );
   }
@@ -220,8 +257,9 @@ class _ProjectTileState extends State<_ProjectTile> {
                   children: [
                     Text(
                       (widget.index + 1).toString().padLeft(2, '0'),
-                      style: AppText.mono.copyWith(
-                        fontSize: 13,
+                      style: AppText.bodyMuted.copyWith(
+                        fontSize: 14,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                         color: AppColors.textMuted,
                       ),
                     ),
@@ -353,13 +391,40 @@ class _PhoneColumnState extends State<_PhoneColumn> {
   int _demo = 0;
 
   @override
+  void initState() {
+    super.initState();
+    _demo = _requested() ?? 0;
+    WorkSection.demoRequest.addListener(_onRequest);
+  }
+
+  @override
+  void dispose() {
+    WorkSection.demoRequest.removeListener(_onRequest);
+    super.dispose();
+  }
+
+  @override
   void didUpdateWidget(_PhoneColumn old) {
     super.didUpdateWidget(old);
-    if (old.index != widget.index) _demo = 0;
+    if (old.index != widget.index) _demo = _requested() ?? 0;
+  }
+
+  /// Index of the requested demo, if it belongs to this project.
+  int? _requested() {
+    final kind = WorkSection.demoRequest.value;
+    final i = kind == null ? -1 : widget.project.demos.indexOf(kind);
+    return i < 0 ? null : i;
+  }
+
+  /// Same project already open: switch demos in place.
+  void _onRequest() {
+    final i = _requested();
+    if (i != null && i != _demo && mounted) setState(() => _demo = i);
   }
 
   void _pick(int i) {
     if (i == _demo) return;
+    WorkSection.demoRequest.value = null; // the visitor chose for themselves
     Sfx.play(Sound.chime);
     setState(() => _demo = i);
   }
@@ -510,17 +575,17 @@ class _TextLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: () => launchUrl(Uri.parse(url)),
-        child: Text(
-          label,
-          style: AppText.body.copyWith(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: AppColors.blue,
-          ),
+    return WebLink(
+      url: url,
+      semanticLabel: label,
+      builder: (context, hover) => Text(
+        label,
+        style: AppText.body.copyWith(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: AppColors.blue,
+          decoration: hover ? TextDecoration.underline : null,
+          decorationColor: AppColors.blue,
         ),
       ),
     );

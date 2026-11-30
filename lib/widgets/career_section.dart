@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import '../data/portfolio_data.dart';
 import '../theme/app_theme.dart';
 import 'hero_section.dart' show PulsingDot;
-import 'contact_section.dart';
 import 'responsive_section.dart';
 import 'reveal.dart';
 import 'section_header.dart';
+import 'web_link.dart';
 
 /// Work history as a vertical log, newest first. The current role gets a
 /// live green node.
@@ -94,7 +94,7 @@ class _RoleRowState extends State<_RoleRow> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (widget.compact) ...[
-            Text(dates, style: AppText.monoLabel.copyWith(fontSize: 10)),
+            Text(dates, style: AppText.label.copyWith(fontSize: 10)),
             const SizedBox(height: 4),
           ],
           Wrap(
@@ -116,7 +116,7 @@ class _RoleRowState extends State<_RoleRow> {
                   ),
                   child: Text(
                     'NOW',
-                    style: AppText.mono.copyWith(
+                    style: AppText.label.copyWith(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
                       color: AppColors.online,
@@ -203,7 +203,7 @@ class _RoleRowState extends State<_RoleRow> {
                   child: Text(
                     dates,
                     textAlign: TextAlign.right,
-                    style: AppText.monoLabel.copyWith(
+                    style: AppText.label.copyWith(
                       fontSize: 11,
                       color: r.current ? AppColors.text : AppColors.textMuted,
                     ),
@@ -221,43 +221,28 @@ class _RoleRowState extends State<_RoleRow> {
 }
 
 /// "@ Company", linked to the company's site when there is one.
-class _CompanyName extends StatefulWidget {
+class _CompanyName extends StatelessWidget {
   final Role role;
 
   const _CompanyName({required this.role});
 
   @override
-  State<_CompanyName> createState() => _CompanyNameState();
-}
-
-class _CompanyNameState extends State<_CompanyName> {
-  bool _hover = false;
-
-  @override
   Widget build(BuildContext context) {
-    final url = widget.role.url;
-    final text = Text(
-      'at ${widget.role.company}',
+    Widget text(bool hover) => Text(
+      'at ${role.company}',
       style: AppText.heading.copyWith(
         fontSize: 20,
-        color: _hover ? AppColors.text : AppColors.textMuted,
-        decoration: _hover ? TextDecoration.underline : null,
+        color: hover ? AppColors.text : AppColors.textMuted,
+        decoration: hover ? TextDecoration.underline : null,
         decorationColor: AppColors.text,
       ),
     );
-    if (url == null) return text;
-    return Semantics(
-      link: true,
-      label: '${widget.role.company} website',
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          onTap: () => ContactSection.open(url),
-          child: text,
-        ),
-      ),
+    final url = role.url;
+    if (url == null) return text(false);
+    return WebLink(
+      url: url,
+      semanticLabel: '${role.company} website',
+      builder: (context, hover) => text(hover),
     );
   }
 }

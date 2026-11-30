@@ -13,7 +13,7 @@ The concept is **After Hours**: a dark navy room, a soft blue glow that follows 
 | Hero | Name, role, status and resume download, plus six headline numbers from my resume |
 | 01 Work | Three projects with live demos in a phone that tilts toward the cursor |
 | 02 Career | Work history, newest first |
-| 03 Skills | A football-game player card that flips to show the attribute bars |
+| 03 Skills | How I build: capabilities backed by shipped work, each linking to its live demo, with the toolkit underneath |
 | 04 After hours | Four live tiles: what I'm learning, my Chess.com form, my playlist in a custom player, and Chelsea's last result and next game. Hover to preview, click to pin |
 | 05 Writing | Six favourite Flutter articles (resume picks first) with links to the full blogs, plus three personal Medium essays shown on phones |
 | 06 Contact | Click to copy my email, or press **E** |
@@ -58,7 +58,7 @@ lib/
   theme/app_theme.dart       # the 10 colour tokens, type, motion
   demos/                     # the three live demos
   services/sfx.dart          # sound effects
-  widgets/                   # sections, phone frame, player card, toasts, confetti
+  widgets/                   # sections, phone frame, toasts, confetti
 tool/
   fetch_articles.dart        # RSS feeds -> assets/articles.json
   make_sfx.py                # synthesizes assets/sfx/*.wav

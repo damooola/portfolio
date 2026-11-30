@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../data/portfolio_data.dart';
-import '../services/sfx.dart';
 import '../theme/app_theme.dart';
 import 'responsive_section.dart';
 import 'reveal.dart';
+import 'web_link.dart';
 
 /// Side projects on narrow screens, as their own block under Work. When
 /// Work is side by side, [SideProjectsList] sits in its left column instead
@@ -58,77 +57,59 @@ class SideProjectsList extends StatelessWidget {
   }
 }
 
-class _SideProjectRow extends StatefulWidget {
+class _SideProjectRow extends StatelessWidget {
   final SideProject project;
 
   const _SideProjectRow({required this.project});
 
   @override
-  State<_SideProjectRow> createState() => _SideProjectRowState();
-}
-
-class _SideProjectRowState extends State<_SideProjectRow> {
-  bool _hover = false;
-
-  @override
   Widget build(BuildContext context) {
-    final p = widget.project;
-    return Semantics(
-      link: true,
-      label: '${p.name}, ${p.host}',
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          onTap: () {
-            Sfx.play(Sound.click);
-            launchUrl(Uri.parse(p.url), webOnlyWindowName: '_blank');
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 20),
-            decoration: const BoxDecoration(
-              color: Colors.transparent, // whole row is the hit target
-              border: Border(top: BorderSide(color: AppColors.line)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    final p = project;
+    return WebLink(
+      url: p.url,
+      semanticLabel: '${p.name}, ${p.host}',
+      builder: (context, hover) => Container(
+        padding: const EdgeInsets.symmetric(vertical: 20),
+        decoration: const BoxDecoration(
+          color: Colors.transparent, // whole row is the hit target
+          border: Border(top: BorderSide(color: AppColors.line)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        p.name,
-                        style: AppText.heading.copyWith(fontSize: 18),
-                      ),
-                    ),
-                    AnimatedSlide(
-                      duration: AppMotion.hover,
-                      offset: Offset(_hover ? 0.2 : 0, _hover ? -0.2 : 0),
-                      child: Icon(
-                        Icons.north_east_rounded,
-                        size: 18,
-                        color: _hover ? AppColors.text : AppColors.textMuted,
-                      ),
-                    ),
-                  ],
+                Expanded(
+                  child: Text(
+                    p.name,
+                    style: AppText.heading.copyWith(fontSize: 18),
+                  ),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  p.blurb,
-                  style: AppText.bodyMuted.copyWith(fontSize: 15, height: 1.5),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  '${p.host}  ·  ${p.builtWith.join(' · ')}',
-                  style: AppText.bodyMuted.copyWith(
-                    fontSize: 13.5,
-                    color: _hover ? AppColors.text : AppColors.textMuted,
+                AnimatedSlide(
+                  duration: AppMotion.hover,
+                  offset: Offset(hover ? 0.2 : 0, hover ? -0.2 : 0),
+                  child: Icon(
+                    Icons.north_east_rounded,
+                    size: 18,
+                    color: hover ? AppColors.text : AppColors.textMuted,
                   ),
                 ),
               ],
             ),
-          ),
+            const SizedBox(height: 6),
+            Text(
+              p.blurb,
+              style: AppText.bodyMuted.copyWith(fontSize: 15, height: 1.5),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              '${p.host}  ·  ${p.builtWith.join(' · ')}',
+              style: AppText.bodyMuted.copyWith(
+                fontSize: 13.5,
+                color: hover ? AppColors.text : AppColors.textMuted,
+              ),
+            ),
+          ],
         ),
       ),
     );

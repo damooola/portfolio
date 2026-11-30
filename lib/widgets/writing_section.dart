@@ -2,13 +2,14 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../data/portfolio_data.dart';
-import '../services/sfx.dart';
 import '../theme/app_theme.dart';
 import 'responsive_section.dart';
 import 'reveal.dart';
+import 'package:url_launcher/link.dart';
+import '../services/sfx.dart';
 import 'section_header.dart';
+import 'web_link.dart';
 
 class Article {
   final String title;
@@ -55,8 +56,8 @@ class Article {
 }
 
 /// A short pick of technical articles (the ones my resume features, then
-/// the newest) in a grid, with links to read the rest on the blogs. Below
-/// them, a few personal essays shown as phone screenshots.
+/// the newest) as an index of rows, with links to read the rest on the
+/// blogs. Below them, a few personal essays in the same row style.
 class WritingSection extends StatefulWidget {
   const WritingSection({super.key});
 
@@ -102,11 +103,9 @@ class _WritingSectionState extends State<WritingSection> {
           return const SizedBox.shrink();
         }
         final shown = WritingSection.pick(articles);
-        final isMobile = AppBreakpoints.isMobile(
-          MediaQuery.sizeOf(context).width,
-        );
 
         return ResponsiveSection(
+          top: AppSpacing.xl,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -115,62 +114,31 @@ class _WritingSectionState extends State<WritingSection> {
                 label: 'Writing',
                 title: 'Notes from the desk',
                 caption:
-                    'Things I figured out the hard way, written down so you don\'t have to.',
+                    'Things I figured out the hard way, written down so you don’t have to.',
               ),
               if (articles.isNotEmpty) ...[
-                const _RowLabel(
+                const _ListLabel(
                   'On the record',
-                  'A few favourites · Flutter, mostly',
+                  'A few favourites. Flutter, mostly.',
                 ),
                 Reveal(
-                  child: LayoutBuilder(
-                    builder: (context, box) {
-                      const gap = AppSpacing.sm;
-                      final columns = box.maxWidth >= 980
-                          ? 3
-                          : (box.maxWidth >= 600 ? 2 : 1);
-                      final width =
-                          ((box.maxWidth - gap * (columns - 1)) / columns)
-                              .floorToDouble();
-                      // Phones: one swipeable row with the next card peeking
-                      // in, instead of six full-height cards stacked.
-                      if (columns == 1) {
-                        final cardWidth = (box.maxWidth * 0.86).floorToDouble();
-                        return SizedBox(
-                          height: 264,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            clipBehavior: Clip.none,
-                            itemCount: shown.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(width: gap),
-                            itemBuilder: (_, i) => _ArticleCard(
-                              key: ValueKey(shown[i].url),
-                              article: shown[i],
-                              width: cardWidth,
-                            ),
-                          ),
-                        );
-                      }
-                      return Wrap(
-                        spacing: gap,
-                        runSpacing: gap,
-                        children: [
-                          for (final a in shown)
-                            SizedBox(
-                              height: 264,
-                              child: _ArticleCard(
-                                key: ValueKey(a.url),
-                                article: a,
-                                width: width,
-                              ),
-                            ),
-                        ],
-                      );
-                    },
+                  child: _RowList(
+                    rows: [
+                      for (final a in shown)
+                        _WritingRow(
+                          key: ValueKey(a.url),
+                          url: a.url,
+                          date: _monthYear(a.date),
+                          title: a.title,
+                          blurb: a.snippet,
+                          meta:
+                              '${[a.platform, ...a.alsoOn].join(' + ')} · '
+                              '${a.readMinutes} min read',
+                        ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.lg),
                 Wrap(
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.sm,
@@ -188,13 +156,14 @@ class _WritingSectionState extends State<WritingSection> {
                 ),
               ],
               if (personal.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.xl),
-                const _RowLabel(
+                const SizedBox(height: AppSpacing.xxl),
+                const _ListLabel(
                   'Off the clock',
-                  'Personal essays on Medium · not about code at all',
+                  'Personal essays on Medium. Not about code at all.',
                 ),
                 Reveal(
-                  child: isMobile
+                  child:
+                      AppBreakpoints.isMobile(MediaQuery.sizeOf(context).width)
                       // Phones: swipe through the essays side by side.
                       ? SizedBox(
                           height: 440,
@@ -227,7 +196,205 @@ class _WritingSectionState extends State<WritingSection> {
   }
 }
 
-class _MoreLink extends StatefulWidget {
+const _months = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/// '2026-08-14' → 'Aug 2026'.
+String _monthYear(String iso) {
+  final parts = iso.split('-');
+  if (parts.length != 3) return '';
+  final m = int.tryParse(parts[1]);
+  if (m == null || m < 1 || m > 12) return '';
+  return '${_months[m - 1]} ${parts[0]}';
+}
+
+/// 'APR 2024' → 'Apr 2024'.
+String _titleCaseMonth(String s) => s.isEmpty
+    ? s
+    : s
+          .split(' ')
+          .map((w) {
+            if (w.length < 2 || int.tryParse(w) != null) return w;
+            return '${w[0]}${w.substring(1).toLowerCase()}';
+          })
+          .join(' ');
+
+/// A small heading over a list, one step under the section title.
+class _ListLabel extends StatelessWidget {
+  final String title;
+  final String detail;
+
+  const _ListLabel(this.title, this.detail);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: AppText.display.copyWith(
+              fontSize: 28,
+              letterSpacing: AppText.tracking(28),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(detail, style: AppText.bodyMuted.copyWith(fontSize: 15)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Rows between hairlines, closed with one at the bottom.
+class _RowList extends StatelessWidget {
+  final List<Widget> rows;
+
+  const _RowList({required this.rows});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ...rows,
+        Container(height: 1, color: AppColors.line),
+      ],
+    );
+  }
+}
+
+/// One piece of writing: date in a left column, title and a line of what
+/// it's about, where it lives and how long it takes. The whole row links.
+class _WritingRow extends StatelessWidget {
+  final String url;
+  final String date;
+  final String title;
+  final String blurb;
+  final String meta;
+
+  const _WritingRow({
+    super.key,
+    required this.url,
+    required this.date,
+    required this.title,
+    required this.blurb,
+    required this.meta,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isMobile = AppBreakpoints.isMobile(MediaQuery.sizeOf(context).width);
+    return WebLink(
+      url: url,
+      semanticLabel: title,
+      builder: (context, hover) {
+        final arrow = AnimatedSlide(
+          duration: AppMotion.hover,
+          offset: Offset(hover ? 0.2 : 0, hover ? -0.2 : 0),
+          child: Icon(
+            Icons.north_east_rounded,
+            size: 18,
+            color: hover ? AppColors.text : AppColors.textMuted,
+          ),
+        );
+        final body = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (isMobile) ...[
+              Text(
+                '$date · $meta',
+                style: AppText.bodyMuted.copyWith(fontSize: 13),
+              ),
+              const SizedBox(height: 6),
+            ],
+            AnimatedDefaultTextStyle(
+              duration: AppMotion.hover,
+              style: AppText.heading.copyWith(
+                fontSize: isMobile ? 18 : 20,
+                color: hover ? Colors.white : AppColors.text,
+              ),
+              child: Text(title),
+            ),
+            if (blurb.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                blurb,
+                maxLines: isMobile ? 2 : 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.bodyMuted.copyWith(fontSize: 15, height: 1.5),
+              ),
+            ],
+          ],
+        );
+        return Container(
+          padding: EdgeInsets.symmetric(vertical: isMobile ? 18 : 22),
+          decoration: const BoxDecoration(
+            color: Colors.transparent, // whole row is the hit target
+            border: Border(top: BorderSide(color: AppColors.line)),
+          ),
+          child: isMobile
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: body),
+                    const SizedBox(width: AppSpacing.sm),
+                    arrow,
+                  ],
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 110,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 3),
+                        child: Text(
+                          date,
+                          style: AppText.bodyMuted.copyWith(
+                            fontSize: 14,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(child: body),
+                    const SizedBox(width: AppSpacing.lg),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 3),
+                      child: Text(
+                        meta,
+                        style: AppText.bodyMuted.copyWith(fontSize: 14),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: arrow,
+                    ),
+                  ],
+                ),
+        );
+      },
+    );
+  }
+}
+
+class _MoreLink extends StatelessWidget {
   final String label;
   final String url;
   final bool primary;
@@ -239,254 +406,47 @@ class _MoreLink extends StatefulWidget {
   });
 
   @override
-  State<_MoreLink> createState() => _MoreLinkState();
-}
-
-class _MoreLinkState extends State<_MoreLink> {
-  bool _hover = false;
-
-  @override
   Widget build(BuildContext context) {
-    return Semantics(
-      link: true,
-      label: widget.label,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          onTap: () {
-            Sfx.play(Sound.click);
-            launchUrl(Uri.parse(widget.url), webOnlyWindowName: '_blank');
-          },
-          child: AnimatedContainer(
-            duration: AppMotion.hover,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(
-              // Primary matches the site's one filled button: a white pill.
-              color: widget.primary
-                  ? (_hover ? Colors.white : AppColors.text)
-                  : (_hover ? AppColors.raised : Colors.transparent),
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(
-                color: widget.primary ? AppColors.text : AppColors.line,
+    return WebLink(
+      url: url,
+      semanticLabel: label,
+      builder: (context, hover) => AnimatedContainer(
+        duration: AppMotion.hover,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          // Primary matches the site's one filled button: a white pill.
+          color: primary
+              ? (hover ? Colors.white : AppColors.text)
+              : (hover ? AppColors.raised : Colors.transparent),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: primary ? AppColors.text : AppColors.line),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                label,
+                style: AppText.body.copyWith(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: primary ? AppColors.night : AppColors.text,
+                ),
               ),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: Text(
-                    widget.label,
-                    style: AppText.body.copyWith(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
-                      color: widget.primary ? AppColors.night : AppColors.text,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                AnimatedSlide(
-                  offset: Offset(_hover ? 0.25 : 0, 0),
-                  duration: AppMotion.hover,
-                  curve: AppMotion.spring,
-                  child: Icon(
-                    Icons.arrow_forward,
-                    size: 16,
-                    color: widget.primary ? AppColors.night : AppColors.text,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ArticleCard extends StatefulWidget {
-  final Article article;
-  final double width;
-
-  const _ArticleCard({super.key, required this.article, required this.width});
-
-  @override
-  State<_ArticleCard> createState() => _ArticleCardState();
-}
-
-class _ArticleCardState extends State<_ArticleCard> {
-  bool _hover = false;
-
-  String get _date {
-    final parts = widget.article.date.split('-');
-    if (parts.length != 3) return '';
-    const months = [
-      'JAN',
-      'FEB',
-      'MAR',
-      'APR',
-      'MAY',
-      'JUN',
-      'JUL',
-      'AUG',
-      'SEP',
-      'OCT',
-      'NOV',
-      'DEC',
-    ];
-    final m = int.tryParse(parts[1]);
-    if (m == null || m < 1 || m > 12) return '';
-    return '${months[m - 1]} ${parts[0]}';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final a = widget.article;
-
-    return Semantics(
-      link: true,
-      label: '${a.title}, on ${a.platform}',
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          onTap: () {
-            Sfx.play(Sound.click);
-            launchUrl(Uri.parse(a.url), webOnlyWindowName: '_blank');
-          },
-          child: AnimatedSlide(
-            offset: Offset(0, _hover ? -0.02 : 0),
-            duration: AppMotion.hover,
-            curve: AppMotion.spring,
-            child: AnimatedContainer(
+            const SizedBox(width: 6),
+            AnimatedSlide(
+              offset: Offset(hover ? 0.25 : 0, 0),
               duration: AppMotion.hover,
-              width: widget.width,
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                color: _hover ? AppColors.raised : AppColors.surface,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: _hover ? AppColors.textMuted : AppColors.line,
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: AppColors.line),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          a.platform.toUpperCase(),
-                          style: AppText.mono.copyWith(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      for (final other in a.alsoOn)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 6),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: AppColors.line),
-                            ),
-                            child: Text(
-                              '+ ${other.toUpperCase()}',
-                              style: AppText.mono.copyWith(
-                                fontSize: 10,
-                                color: AppColors.textMuted,
-                              ),
-                            ),
-                          ),
-                        ),
-                      const Spacer(),
-                      Text(
-                        _date,
-                        style: AppText.monoLabel.copyWith(fontSize: 10),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    a.title,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.heading.copyWith(fontSize: 20, height: 1.2),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Expanded(
-                    child: Text(
-                      a.snippet,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.bodyMuted.copyWith(
-                        fontSize: 14,
-                        height: 1.5,
-                      ),
-                    ),
-                  ),
-                  Row(
-                    children: [
-                      Text(
-                        '${a.readMinutes} MIN READ',
-                        style: AppText.monoLabel.copyWith(fontSize: 10),
-                      ),
-                      const Spacer(),
-                      AnimatedSlide(
-                        offset: Offset(_hover ? 0.2 : 0, 0),
-                        duration: AppMotion.hover,
-                        curve: AppMotion.spring,
-                        child: Icon(
-                          Icons.arrow_forward,
-                          size: 18,
-                          color: _hover ? AppColors.text : AppColors.textMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+              curve: AppMotion.spring,
+              child: Icon(
+                Icons.arrow_forward,
+                size: 16,
+                color: primary ? AppColors.night : AppColors.text,
               ),
             ),
-          ),
+          ],
         ),
-      ),
-    );
-  }
-}
-
-class _RowLabel extends StatelessWidget {
-  final String title;
-  final String detail;
-
-  const _RowLabel(this.title, this.detail);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: AppSpacing.sm,
-        runSpacing: 4,
-        children: [
-          Text(title, style: AppText.heading.copyWith(fontSize: 24)),
-          Text(detail, style: AppText.monoLabel.copyWith(fontSize: 11)),
-        ],
       ),
     );
   }
@@ -524,38 +484,42 @@ class _PersonalPhoneState extends State<_PersonalPhone> {
         cursor: SystemMouseCursors.click,
         onEnter: (_) => setState(() => _hover = true),
         onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          onTap: () {
-            Sfx.play(Sound.click);
-            launchUrl(Uri.parse(p.url), webOnlyWindowName: '_blank');
-          },
-          child: SizedBox(
-            width: _width,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AnimatedRotation(
-                  turns: _hover || reduced ? 0 : _tilts[widget.index % 3],
-                  duration: AppMotion.big,
-                  curve: AppMotion.spring,
-                  child: AnimatedSlide(
-                    offset: Offset(0, _hover && !reduced ? -0.03 : 0),
-                    duration: AppMotion.hover,
+        child: Link(
+          uri: Uri.parse(p.url),
+          target: LinkTarget.blank,
+          builder: (context, followLink) => GestureDetector(
+            onTap: () {
+              Sfx.play(Sound.click);
+              followLink?.call();
+            },
+            child: SizedBox(
+              width: _width,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AnimatedRotation(
+                    turns: _hover || reduced ? 0 : _tilts[widget.index % 3],
+                    duration: AppMotion.big,
                     curve: AppMotion.spring,
-                    child: _phone(p),
+                    child: AnimatedSlide(
+                      offset: Offset(0, _hover && !reduced ? -0.03 : 0),
+                      duration: AppMotion.hover,
+                      curve: AppMotion.spring,
+                      child: _phone(p),
+                    ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  p.title,
-                  style: AppText.heading.copyWith(fontSize: 17, height: 1.25),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${p.date} · ${p.readMinutes} MIN READ',
-                  style: AppText.monoLabel.copyWith(fontSize: 10),
-                ),
-              ],
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    p.title,
+                    style: AppText.heading.copyWith(fontSize: 17, height: 1.25),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${_titleCaseMonth(p.date)} · ${p.readMinutes} min read',
+                    style: AppText.bodyMuted.copyWith(fontSize: 13),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

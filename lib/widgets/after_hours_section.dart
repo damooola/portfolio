@@ -13,7 +13,10 @@ class AfterHoursSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isMobile = AppBreakpoints.isMobile(MediaQuery.sizeOf(context).width);
+    // A single row of tiles: less air above and below than heavy sections.
     return ResponsiveSection(
+      top: AppSpacing.xl,
+      bottom: AppSpacing.lg,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -22,13 +25,12 @@ class AfterHoursSection extends StatelessWidget {
             label: 'After hours',
             title: 'After hours',
             caption: isMobile
-                ? 'What I\'m up to when the laptop closes (mostly). Tap a tile '
+                ? 'What I’m up to when the laptop closes (mostly). Tap a tile '
                       'to open it.'
-                : 'What I\'m up to when the laptop closes (mostly). Hover a tile '
+                : 'What I’m up to when the laptop closes (mostly). Hover a tile '
                       'to peek inside, click to pin it open.',
           ),
           const Reveal(child: NowPlayingStrip()),
-          const SizedBox(height: AppSpacing.md),
         ],
       ),
     );

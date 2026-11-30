@@ -10,7 +10,6 @@ import 'widgets/confetti.dart';
 import 'widgets/contact_section.dart';
 import 'widgets/hero_section.dart';
 import 'widgets/nav_bar.dart';
-import 'widgets/scroll_meter.dart';
 import 'widgets/shortcut_sheet.dart';
 import 'widgets/side_projects_section.dart';
 import 'widgets/skills_section.dart';
@@ -76,6 +75,9 @@ class _PortfolioHomeState extends State<PortfolioHome> {
   final _writingKey = GlobalKey();
   final _contactKey = GlobalKey();
 
+  /// Nav label of the section on screen, for the nav's current marker.
+  final _activeSection = ValueNotifier<String?>(null);
+
   static const _konami = [
     LogicalKeyboardKey.arrowUp,
     LogicalKeyboardKey.arrowUp,
@@ -95,6 +97,7 @@ class _PortfolioHomeState extends State<PortfolioHome> {
   void initState() {
     super.initState();
     HardwareKeyboard.instance.addHandler(_onKey);
+    _scrollController.addListener(_trackSection);
     // Deep links: /#work, /#skills, /#contact jump straight to a section,
     // and /#work-2 opens the second project.
     final fragment = Uri.base.fragment.replaceAll('/', '');
@@ -126,6 +129,7 @@ class _PortfolioHomeState extends State<PortfolioHome> {
   /// demo), so digits and arrows still go where the visitor expects.
   bool _onKey(KeyEvent event) {
     if (event is! KeyDownEvent || !mounted) return false;
+    usingKeyboard.value = true;
     final typing =
         FocusManager.instance.primaryFocus?.context
             ?.findAncestorWidgetOfExactType<EditableText>() !=
@@ -175,6 +179,7 @@ class _PortfolioHomeState extends State<PortfolioHome> {
     HardwareKeyboard.instance.removeHandler(_onKey);
     _scrollController.dispose();
     _project.dispose();
+    _activeSection.dispose();
     super.dispose();
   }
 
@@ -187,6 +192,29 @@ class _PortfolioHomeState extends State<PortfolioHome> {
         curve: Curves.easeInOutCubic,
       );
     }
+  }
+
+  /// The current section is the last one whose top has passed a line a
+  /// third of the way down the screen. Above Work, nothing is current.
+  void _trackSection() {
+    final line = MediaQuery.sizeOf(context).height / 3;
+    String? current;
+    for (final (label, key) in [
+      ('Work', _workKey),
+      ('Career', _careerKey),
+      ('Skills', _skillsKey),
+      ('After hours', _afterHoursKey),
+      ('Writing', _writingKey),
+      ('Contact', _contactKey),
+    ]) {
+      final box = key.currentContext?.findRenderObject() as RenderBox?;
+      if (box == null || !box.attached) continue;
+      if (box.localToGlobal(Offset.zero).dy <= line) current = label;
+    }
+    // At the very bottom, Contact may never reach the line: count it anyway.
+    final pos = _scrollController.position;
+    if (pos.pixels >= pos.maxScrollExtent - 4) current = 'Contact';
+    _activeSection.value = current;
   }
 
   void _scrollToTop() => _scrollController.animateTo(
@@ -204,6 +232,7 @@ class _PortfolioHomeState extends State<PortfolioHome> {
         onHome: _scrollToTop,
         scroll: _scrollController,
         heroNameKey: _heroNameKey,
+        active: _activeSection,
         links: [
           NavLink('Work', () => _scrollTo(_workKey)),
           NavLink('Career', () => _scrollTo(_careerKey)),
@@ -214,41 +243,43 @@ class _PortfolioHomeState extends State<PortfolioHome> {
         ],
         trailing: const [NowPlayingPill(), SoundToggle()],
       ),
-      body: Stack(
-        children: [
-          SingleChildScrollView(
-            controller: _scrollController,
-            child: Column(
-              children: [
-                const SizedBox(height: 68),
-                HeroSection(
-                  nameKey: _heroNameKey,
-                  onViewWork: () => _scrollTo(_workKey),
-                  onContact: () => _scrollTo(_contactKey),
+      // SelectionArea: text can be selected and copied like on any web
+      // page (Flutter web draws to a canvas, so it can't by default).
+      body: SelectionArea(
+        child: SingleChildScrollView(
+          controller: _scrollController,
+          child: Column(
+            children: [
+              const SizedBox(height: 68),
+              HeroSection(
+                nameKey: _heroNameKey,
+                onViewWork: () => _scrollTo(_workKey),
+                onContact: () => _scrollTo(_contactKey),
+              ),
+              KeyedSubtree(
+                key: _workKey,
+                child: WorkSection(selected: _project),
+              ),
+              const SideProjectsSection(),
+              KeyedSubtree(key: _careerKey, child: const CareerSection()),
+              KeyedSubtree(
+                key: _skillsKey,
+                child: SkillsSection(
+                  onShowDemo: (kind) {
+                    WorkSection.showDemo(_project, kind);
+                    _scrollTo(_workKey);
+                  },
                 ),
-                KeyedSubtree(
-                  key: _workKey,
-                  child: WorkSection(selected: _project),
-                ),
-                const SideProjectsSection(),
-                KeyedSubtree(key: _careerKey, child: const CareerSection()),
-                KeyedSubtree(key: _skillsKey, child: const SkillsSection()),
-                KeyedSubtree(
-                  key: _afterHoursKey,
-                  child: const AfterHoursSection(),
-                ),
-                KeyedSubtree(key: _writingKey, child: const WritingSection()),
-                KeyedSubtree(key: _contactKey, child: const ContactSection()),
-              ],
-            ),
+              ),
+              KeyedSubtree(
+                key: _afterHoursKey,
+                child: const AfterHoursSection(),
+              ),
+              KeyedSubtree(key: _writingKey, child: const WritingSection()),
+              KeyedSubtree(key: _contactKey, child: const ContactSection()),
+            ],
           ),
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + 68,
-            left: 0,
-            right: 0,
-            child: ScrollProgressBar(controller: _scrollController),
-          ),
-        ],
+        ),
       ),
     );
   }

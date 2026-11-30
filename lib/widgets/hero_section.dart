@@ -109,23 +109,31 @@ class HeroSection extends StatelessWidget {
       ],
     );
 
-    return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: isMobile ? 0 : size.height * 0.88),
-      child: ResponsiveSection(
-        child: statsBeside
-            ? Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(child: intro),
-                  const SizedBox(width: AppSpacing.xl),
-                  const SizedBox(
+    // Content height, not a near-full-screen block: on a laptop the top of
+    // Work shows under the buttons, so the first screen has no dead space
+    // and invites the scroll.
+    return ResponsiveSection(
+      top: AppSpacing.xl,
+      bottom: AppSpacing.lg,
+      child: statsBeside
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: intro),
+                const SizedBox(width: AppSpacing.xl),
+                // Level with the top of the name (status pill + its gap
+                // above it), so the numbers sit beside the name rather than
+                // in a corner under empty space.
+                const Padding(
+                  padding: EdgeInsets.only(top: 76),
+                  child: SizedBox(
                     width: 380,
                     child: HeroStats(columns: 2, beside: true),
-                  ).animate().fadeIn(delay: 900.ms, duration: 500.ms),
-                ],
-              )
-            : intro,
-      ),
+                  ),
+                ).animate().fadeIn(delay: 900.ms, duration: 500.ms),
+              ],
+            )
+          : intro,
     );
   }
 }
@@ -319,9 +327,13 @@ class HeroStats extends StatelessWidget {
                             children: [
                               Text(
                                 t.value,
+                                // Tabular figures: +15% and −25% line up.
                                 style: AppText.display.copyWith(
                                   fontSize: 34,
                                   letterSpacing: AppText.tracking(34),
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
                                 ),
                               ),
                               const SizedBox(height: 6),
