@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../data/portfolio_data.dart';
 import '../services/chess.dart';
@@ -283,9 +284,13 @@ class _NowTileState extends State<_NowTile> {
   };
 
   Widget get _glyph => switch (widget.panel) {
-    NowPanel.chess => const Text(
-      '♞',
-      style: TextStyle(fontSize: 20, height: 1, color: AppColors.text),
+    // The bundled cburnett knight, filled solid: the same silhouette as the
+    // ♞ character, without pulling in a 374 KB symbol font to draw it.
+    NowPanel.chess => SvgPicture.asset(
+      'assets/chess/bN.svg',
+      width: 22,
+      height: 22,
+      colorFilter: const ColorFilter.mode(AppColors.text, BlendMode.srcIn),
     ),
     NowPanel.music => ListenableBuilder(
       listenable: widget.music,

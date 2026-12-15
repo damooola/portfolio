@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 import '../data/portfolio_data.dart';
 import '../theme/app_theme.dart';
 import 'responsive_section.dart';
@@ -688,10 +689,11 @@ class _PersonalPhoneState extends State<_PersonalPhone> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(
-              p.image,
-              fit: BoxFit.cover,
-              alignment: Alignment.topCenter,
+            // Loads only once the phone comes near the screen: these sit at
+            // the bottom of the page and used to compete with the engine
+            // download at startup.
+            _LazyImage(
+              asset: p.image,
               semanticLabel: 'Screenshot of ${p.title} on Medium',
             ),
             // Fade the bottom so the article reads as "keep going".
@@ -733,6 +735,51 @@ class _PersonalPhoneState extends State<_PersonalPhone> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// An asset image that isn't requested until its spot is about to scroll
+/// into view; it then fades in. Until then the space holds the phone's
+/// surface colour.
+class _LazyImage extends StatefulWidget {
+  final String asset;
+  final String semanticLabel;
+
+  const _LazyImage({required this.asset, required this.semanticLabel});
+
+  @override
+  State<_LazyImage> createState() => _LazyImageState();
+}
+
+class _LazyImageState extends State<_LazyImage> {
+  final _key = UniqueKey();
+  bool _load = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_load) {
+      return VisibilityDetector(
+        key: _key,
+        onVisibilityChanged: (info) {
+          if (info.visibleFraction > 0 && mounted) setState(() => _load = true);
+        },
+        child: const ColoredBox(color: AppColors.surface),
+      );
+    }
+    return Image.asset(
+      widget.asset,
+      fit: BoxFit.cover,
+      alignment: Alignment.topCenter,
+      semanticLabel: widget.semanticLabel,
+      frameBuilder: (context, child, frame, sync) => sync
+          ? child
+          : AnimatedOpacity(
+              opacity: frame == null ? 0 : 1,
+              duration: AppMotion.big,
+              curve: AppMotion.ease,
+              child: child,
+            ),
     );
   }
 }

@@ -179,4 +179,8 @@ Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 30; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
+  // Fonts load in real time; let any that started land, so no relayout is
+  // left pending when a test ends.
+  await tester.runAsync(GoogleFonts.pendingFonts);
+  await tester.pump();
 }

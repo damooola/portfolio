@@ -14,14 +14,19 @@ class LineReveal extends StatelessWidget {
   final Widget child;
   final Duration delay;
 
+  /// Show the line in place, no motion (the HTML hero already played it).
+  final bool instant;
+
   const LineReveal({
     super.key,
     required this.child,
     this.delay = Duration.zero,
+    this.instant = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    if (instant) return child;
     if (AppMotion.reduced(context)) {
       return child.animate(delay: delay).fadeIn(duration: AppMotion.big);
     }
@@ -113,7 +118,8 @@ class _CountUpState extends State<CountUp> with SingleTickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (AppMotion.reduced(context)) {
+    // Reduced motion, or the HTML hero already counted: show the figure.
+    if (AppMotion.reduced(context) || AppMotion.skipEntrance) {
       _c.value = 1;
     } else if (!_c.isAnimating && _c.value == 0) {
       Future.delayed(widget.delay, () {

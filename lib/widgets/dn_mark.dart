@@ -281,8 +281,15 @@ class _DnWordmarkState extends State<DnWordmark> with TickerProviderStateMixin {
       _lid.value = 1;
       return;
     }
-    _draw.duration = const Duration(milliseconds: 1100);
-    _draw.forward(from: 0);
+    if (AppMotion.skipEntrance) {
+      // The HTML hero's logo was already drawing on screen: start drawn,
+      // and let the eye open as the page takes over.
+      _draw.value = 1;
+      _openEye();
+    } else {
+      _draw.duration = const Duration(milliseconds: 1100);
+      _draw.forward(from: 0);
+    }
     GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
   }
 

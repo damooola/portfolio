@@ -1,7 +1,11 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'data/portfolio_data.dart';
+import 'services/page_shell.dart';
 import 'services/sfx.dart';
 import 'theme/app_theme.dart';
 import 'widgets/after_hours_section.dart';
@@ -23,8 +27,16 @@ Future<void> main() async {
   // Fonts ship with the site (assets/google_fonts/), so nothing waits on
   // fonts.gstatic.com and text never swaps fonts mid-load.
   GoogleFonts.config.allowRuntimeFetching = false;
+  AppMotion.skipEntrance = heroShellShown;
   await Sfx.init();
   runApp(const PortfolioApp());
+  // Once the first frame is up and the bundled fonts have landed (so text is
+  // in Geist, not a fallback), tell the HTML hero it can fade out.
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
+    await GoogleFonts.pendingFonts();
+    WidgetsBinding.instance.addPostFrameCallback((_) => shellReady());
+    WidgetsBinding.instance.scheduleFrame();
+  });
 }
 
 class PortfolioApp extends StatelessWidget {
@@ -76,6 +88,23 @@ class _PortfolioHomeState extends State<PortfolioHome> {
   final _writingKey = GlobalKey();
   final _contactKey = GlobalKey();
 
+  /// Sections below Work are built one per frame after the first frame,
+  /// so the first frame (the one people wait for) only lays out the hero
+  /// and Work. [_staged] completes once every section exists.
+  final _stage = ValueNotifier(0);
+  final _staged = Completer<void>();
+  static const _stages = 6;
+
+  void _advanceStage(Duration _) {
+    if (!mounted) return;
+    if (_stage.value < _stages) {
+      _stage.value++;
+      WidgetsBinding.instance.addPostFrameCallback(_advanceStage);
+    } else if (!_staged.isCompleted) {
+      _staged.complete();
+    }
+  }
+
   /// Nav label of the section on screen, for the nav's current marker.
   final _activeSection = ValueNotifier<String?>(null);
 
@@ -98,6 +127,12 @@ class _PortfolioHomeState extends State<PortfolioHome> {
   void initState() {
     super.initState();
     HardwareKeyboard.instance.addHandler(_onKey);
+    // The demos' code is split into its own file: fetch it as soon as the
+    // first frame is up, while the visitor reads the hero.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      WorkSection.loadDemos();
+      _advanceStage(Duration.zero);
+    });
     _scrollController.addListener(_trackSection);
     // Deep links: /#work, /#skills, /#contact jump straight to a section,
     // and /#work-2 opens the second project.
@@ -119,9 +154,12 @@ class _PortfolioHomeState extends State<PortfolioHome> {
       _ => null,
     };
     if (target != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final ctx = target.currentContext;
-        if (ctx != null) Scrollable.ensureVisible(ctx);
+      // Wait until the lower sections are built, or the target is empty.
+      _staged.future.then((_) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final ctx = target.currentContext;
+          if (ctx != null) Scrollable.ensureVisible(ctx);
+        });
       });
     }
   }
@@ -181,6 +219,7 @@ class _PortfolioHomeState extends State<PortfolioHome> {
     HardwareKeyboard.instance.removeHandler(_onKey);
     _scrollController.dispose();
     _project.dispose();
+    _stage.dispose();
     _activeSection.dispose();
     super.dispose();
   }
@@ -263,27 +302,74 @@ class _PortfolioHomeState extends State<PortfolioHome> {
                 key: _workKey,
                 child: WorkSection(selected: _project),
               ),
-              const SideProjectsSection(),
-              KeyedSubtree(key: _careerKey, child: const CareerSection()),
+              _Staged(stage: _stage, index: 1, child: SideProjectsSection()),
+              KeyedSubtree(
+                key: _careerKey,
+                child: _Staged(stage: _stage, index: 2, child: CareerSection()),
+              ),
               KeyedSubtree(
                 key: _skillsKey,
-                child: SkillsSection(
-                  onShowDemo: (kind) {
-                    WorkSection.showDemo(_project, kind);
-                    _scrollTo(_workKey);
-                  },
+                child: _Staged(
+                  stage: _stage,
+                  index: 3,
+                  child: SkillsSection(
+                    onShowDemo: (kind) {
+                      WorkSection.showDemo(_project, kind);
+                      _scrollTo(_workKey);
+                    },
+                  ),
                 ),
               ),
               KeyedSubtree(
                 key: _afterHoursKey,
-                child: const AfterHoursSection(),
+                child: _Staged(
+                  stage: _stage,
+                  index: 4,
+                  child: AfterHoursSection(),
+                ),
               ),
-              KeyedSubtree(key: _writingKey, child: const WritingSection()),
-              KeyedSubtree(key: _contactKey, child: const ContactSection()),
+              KeyedSubtree(
+                key: _writingKey,
+                child: _Staged(
+                  stage: _stage,
+                  index: 5,
+                  child: WritingSection(),
+                ),
+              ),
+              KeyedSubtree(
+                key: _contactKey,
+                child: _Staged(
+                  stage: _stage,
+                  index: 6,
+                  child: ContactSection(),
+                ),
+              ),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// A section that appears once the page's build stage reaches [index]:
+/// nothing (zero height) before that, the real section after.
+class _Staged extends StatelessWidget {
+  final ValueListenable<int> stage;
+  final int index;
+  final Widget child;
+
+  const _Staged({
+    required this.stage,
+    required this.index,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: stage,
+    builder: (context, value, child) =>
+        value >= index ? child! : const SizedBox.shrink(),
+    child: child,
+  );
 }

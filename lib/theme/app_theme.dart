@@ -70,6 +70,10 @@ class AppMotion {
   static const spring = ease;
   static const settle = ease;
 
+  /// Set at startup when the page's HTML hero already played the entrance
+  /// (web/index.html): the Flutter hero and logo then start finished.
+  static bool skipEntrance = false;
+
   /// True when the visitor asked the OS for less motion. Swap movement
   /// for fades when this is on.
   static bool reduced(BuildContext context) =>
@@ -79,6 +83,10 @@ class AppMotion {
 class AppText {
   AppText._();
 
+  /// Bundled glyphs Geist lacks (the Naira sign), tried before Flutter
+  /// fetches a whole fallback font from the network.
+  static const _fallback = ['NairaSign'];
+
   /// Hero name, section titles, player-card rating. Medium weight with
   /// tight tracking: big type reads as confident, not loud.
   static TextStyle get display => GoogleFonts.geist(
@@ -86,14 +94,14 @@ class AppText {
     fontWeight: FontWeight.w500,
     height: 1.0,
     letterSpacing: -0.5,
-  );
+  ).copyWith(fontFamilyFallback: _fallback);
 
   static TextStyle get heading => GoogleFonts.geist(
     color: AppColors.text,
     fontWeight: FontWeight.w600,
     height: 1.2,
     letterSpacing: -0.3,
-  );
+  ).copyWith(fontFamilyFallback: _fallback);
 
   /// Big type wants tighter tracking than small type.
   static double tracking(double size) => -size * 0.04;
@@ -102,20 +110,20 @@ class AppText {
     color: AppColors.text,
     fontWeight: FontWeight.w400,
     height: 1.6,
-  );
+  ).copyWith(fontFamilyFallback: _fallback);
 
   static TextStyle get bodyMuted => GoogleFonts.geist(
     color: AppColors.textMuted,
     fontWeight: FontWeight.w400,
     height: 1.6,
-  );
+  ).copyWith(fontFamilyFallback: _fallback);
 
   /// Numbers and status lines. Tabular digits so figures line up.
   static TextStyle get mono => GoogleFonts.geistMono(
     color: AppColors.text,
     fontWeight: FontWeight.w500,
     fontFeatures: const [FontFeature.tabularFigures()],
-  );
+  ).copyWith(fontFamilyFallback: _fallback);
 
   /// Small uppercase eyebrow labels in the body face ("LAST WIN",
   /// "LEARNING"). Mono is kept for code-like things only.
@@ -124,7 +132,7 @@ class AppText {
     fontWeight: FontWeight.w600,
     fontSize: 11,
     letterSpacing: 0.9,
-  );
+  ).copyWith(fontFamilyFallback: _fallback);
 
   /// Mono labels: section indexes ("01 / WORK"), key hints, the shortcut
   /// sheet. Code-ish things, not decoration.
@@ -134,7 +142,7 @@ class AppText {
     fontSize: 12,
     letterSpacing: 1.2,
     fontFeatures: const [FontFeature.tabularFigures()],
-  );
+  ).copyWith(fontFamilyFallback: _fallback);
 }
 
 ThemeData buildAppTheme() {
@@ -148,7 +156,9 @@ ThemeData buildAppTheme() {
       primary: AppColors.blue,
       surface: AppColors.surface,
     ),
-    textTheme: GoogleFonts.geistTextTheme(ThemeData.dark().textTheme),
+    textTheme: GoogleFonts.geistTextTheme(
+      ThemeData.dark().textTheme,
+    ).apply(fontFamilyFallback: const ['NairaSign']),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: AppColors.blue,
       selectionColor: AppColors.text.withValues(alpha: 0.25),

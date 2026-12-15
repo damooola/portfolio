@@ -358,7 +358,15 @@ class _LoanFixDemoState extends State<LoanFixDemo> {
             child: SizedBox(
               height: 30,
               child: Center(
-                child: Text(d, style: AppText.mono.copyWith(fontSize: 14)),
+                // Material's backspace icon rather than the ⌫ character,
+                // which Geist lacks and would pull in a fallback font.
+                child: d == '⌫'
+                    ? const Icon(
+                        Icons.backspace_outlined,
+                        size: 15,
+                        color: AppColors.text,
+                      )
+                    : Text(d, style: AppText.mono.copyWith(fontSize: 14)),
               ),
             ),
           ),

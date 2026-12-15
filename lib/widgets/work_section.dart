@@ -1,13 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import '../data/portfolio_data.dart';
-import '../demos/offline_sync_demo.dart';
-import '../demos/otp_demo.dart';
-import '../demos/chat_demo.dart';
-import '../demos/face_check_demo.dart';
-import '../demos/loan_fix_demo.dart';
-import '../demos/planner_demo.dart';
-import '../demos/route_map_demo.dart';
+import '../demos/demos.dart' deferred as demos;
 import '../services/sfx.dart';
 import '../theme/app_theme.dart';
 import 'demo_phone.dart';
@@ -31,6 +25,11 @@ class WorkSection extends StatelessWidget {
   final ValueNotifier<int> selected;
 
   const WorkSection({super.key, required this.selected});
+
+  /// Fetches the demos' code (a separate file). Started right after the
+  /// page's first frame, so it is usually there before anyone scrolls to
+  /// the phone. Dart caches the load, so calling it again is cheap.
+  static Future<void> loadDemos() => demos.loadLibrary();
 
   /// A demo another section asked to open (How I build's "See it" links).
   /// The phone column switches to it once its project is showing. It stays
@@ -391,6 +390,10 @@ class _PhoneColumnState extends State<_PhoneColumn> {
   /// Which of the project's demos is on screen.
   int _demo = 0;
 
+  /// The demos' code, loaded once per phone (not per build, which would
+  /// restart the wait on every rebuild).
+  late final Future<void> _demosReady = WorkSection.loadDemos();
+
   @override
   void initState() {
     super.initState();
@@ -436,15 +439,15 @@ class _PhoneColumnState extends State<_PhoneColumn> {
     final project = widget.project;
     final isMobile = AppBreakpoints.isMobile(MediaQuery.sizeOf(context).width);
     final kind = project.demos[_demo.clamp(0, project.demos.length - 1)];
-    final demo = switch (kind) {
-      DemoKind.loanFix => const LoanFixDemo(),
-      DemoKind.faceCheck => const FaceCheckDemo(),
-      DemoKind.offlineSync => const OfflineSyncDemo(),
-      DemoKind.planner => const PlannerDemo(),
-      DemoKind.chat => const ChatDemo(),
-      DemoKind.routeMap => const RouteMapDemo(),
-      DemoKind.otp => const OtpDemo(),
-    };
+    // The demos' code is a deferred library (see WorkSection.loadDemos);
+    // until it lands the phone shows its empty screen.
+    final demo = FutureBuilder(
+      future: _demosReady,
+      builder: (context, snap) =>
+          snap.connectionState == ConnectionState.done && !snap.hasError
+          ? demos.buildDemo(kind)
+          : const SizedBox.expand(),
+    );
     // One number per screen so the app switcher knows which way to slide.
     final screen = index * 10 + _demo;
 

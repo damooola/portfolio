@@ -34,12 +34,15 @@ class HeroSection extends StatelessWidget {
         ? 64.0
         : (AppBreakpoints.isDesktop(size.width) ? 148.0 : 104.0);
     final reduced = AppMotion.reduced(context);
+    // The page's HTML hero already played the entrance: start finished.
+    final instant = AppMotion.skipEntrance;
 
     // Entrance, once per visit: each name line rises from behind its
     // baseline like a film title, then the paragraph, buttons and stats.
     // Each line fits its own row, so long names never overflow.
     Widget nameLine(String word, int line) => LineReveal(
       delay: Duration(milliseconds: 200 + 130 * line),
+      instant: instant,
       child: FittedBox(
         fit: BoxFit.scaleDown,
         alignment: Alignment.centerLeft,
@@ -57,7 +60,9 @@ class HeroSection extends StatelessWidget {
       ),
     );
 
-    Widget rise(Widget child, int ms) => reduced
+    Widget rise(Widget child, int ms) => instant
+        ? child
+        : reduced
         ? child.animate().fadeIn(delay: ms.ms, duration: AppMotion.big)
         : child
               .animate()
@@ -195,7 +200,10 @@ class _StatusPill extends StatelessWidget {
           ),
         ],
       ),
-    ).animate().fadeIn(duration: AppMotion.slow, curve: AppMotion.ease);
+    ).animate().fadeIn(
+      duration: AppMotion.skipEntrance ? Duration.zero : AppMotion.slow,
+      curve: AppMotion.ease,
+    );
   }
 }
 

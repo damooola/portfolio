@@ -5,7 +5,8 @@
       "firebase.json",
       "**/.*",
       "**/node_modules/**",
-      "**/_*.html"
+      "**/_*.html",
+      "**/*.symbols"
     ],
     "cleanUrls": true,
     "headers": [
