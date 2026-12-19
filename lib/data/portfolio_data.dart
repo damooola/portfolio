@@ -525,7 +525,8 @@ class CareerData {
       place: 'Lagos',
       summary:
           'Routers (BGP), Cisco and Huawei switches, VLANs and Sophos '
-          'firewalls. Why I care what happens on the wire.',
+          'firewalls. It shapes how I think about latency, payloads and '
+          'offline behaviour.',
       tags: ['Networking'],
     ),
   ];
