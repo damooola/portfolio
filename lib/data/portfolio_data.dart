@@ -165,22 +165,69 @@ class ProjectsData {
 }
 
 /// Small things built on the side, shown as a row under Work.
+/// Where a side project stands, shown beside its name so the visitor knows
+/// what they are about to open.
+enum SideStatus {
+  live('Live'),
+  prototype('Prototype'),
+  inProgress('In progress');
+
+  const SideStatus(this.label);
+  final String label;
+}
+
 class SideProject {
   final String name;
   final String blurb;
-  final String url;
+
+  /// Live site, or the GitHub repo until it's hosted (swap the URL and the
+  /// status when it goes live). Null for private work: no link is shown.
+  final String? url;
 
   /// What it's made with, e.g. ['Flutter', 'GLSL'].
   final List<String> builtWith;
+  final SideStatus status;
 
-  const SideProject(this.name, this.blurb, this.url, this.builtWith);
+  /// Shown instead of a link when [url] is null.
+  final String? note;
 
-  /// The link without the scheme, for display.
-  String get host => Uri.parse(url).host;
+  const SideProject(
+    this.name,
+    this.blurb,
+    this.url,
+    this.builtWith, {
+    this.status = SideStatus.live,
+    this.note,
+  });
+
+  /// The link for display: the host, plus the repo path for GitHub.
+  String? get linkText {
+    final u = url;
+    if (u == null) return null;
+    final uri = Uri.parse(u);
+    return uri.host == 'github.com' ? '${uri.host}${uri.path}' : uri.host;
+  }
 }
 
 class SideProjectsData {
   static const projects = <SideProject>[
+    SideProject(
+      'Circles',
+      'Give, save and lend with the people you trust. A Flutter app with its '
+          'own Go and Postgres backend.',
+      null,
+      ['Flutter', 'Go', 'Postgres'],
+      status: SideStatus.inProgress,
+      note: 'Private for now',
+    ),
+    SideProject(
+      'Adboard',
+      'Discover sponsored ads and collect simulated airtime and data '
+          'rewards, while businesses draft campaigns.',
+      'https://github.com/damooola/Adboard',
+      ['JavaScript', 'Supabase'],
+      status: SideStatus.prototype,
+    ),
     SideProject(
       'Posterboy',
       'A flyer studio for Lagos lounges: mixed-width type and halftone '

@@ -42,7 +42,7 @@ class SideProjectsList extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'Small things, live and clickable.',
+          'What I’m building on my own time.',
           style: AppText.bodyMuted.copyWith(fontSize: 17),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -65,26 +65,34 @@ class _SideProjectRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = project;
-    return WebLink(
-      url: p.url,
-      semanticLabel: '${p.name}, ${p.host}',
-      builder: (context, hover) => Container(
-        padding: const EdgeInsets.symmetric(vertical: 20),
-        decoration: const BoxDecoration(
-          color: Colors.transparent, // whole row is the hit target
-          border: Border(top: BorderSide(color: AppColors.line)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    p.name,
-                    style: AppText.heading.copyWith(fontSize: 18),
-                  ),
+    final url = p.url;
+    Widget row(bool hover) => Container(
+      padding: const EdgeInsets.symmetric(vertical: 20),
+      decoration: const BoxDecoration(
+        color: Colors.transparent, // whole row is the hit target
+        border: Border(top: BorderSide(color: AppColors.line)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(p.name, style: AppText.heading.copyWith(fontSize: 18)),
+              const SizedBox(width: 10),
+              // Where it stands: Live, Prototype or In progress.
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: AppColors.line),
                 ),
+                child: Text(
+                  p.status.label.toUpperCase(),
+                  style: AppText.label.copyWith(fontSize: 9.5),
+                ),
+              ),
+              const Spacer(),
+              if (url != null)
                 AnimatedSlide(
                   duration: AppMotion.hover,
                   offset: Offset(hover ? 0.2 : 0, hover ? -0.2 : 0),
@@ -94,24 +102,30 @@ class _SideProjectRow extends StatelessWidget {
                     color: hover ? AppColors.text : AppColors.textMuted,
                   ),
                 ),
-              ],
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            p.blurb,
+            style: AppText.bodyMuted.copyWith(fontSize: 15, height: 1.5),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            '${p.linkText ?? p.note ?? ''}  ·  ${p.builtWith.join(' · ')}',
+            style: AppText.bodyMuted.copyWith(
+              fontSize: 13.5,
+              color: hover ? AppColors.text : AppColors.textMuted,
             ),
-            const SizedBox(height: 6),
-            Text(
-              p.blurb,
-              style: AppText.bodyMuted.copyWith(fontSize: 15, height: 1.5),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              '${p.host}  ·  ${p.builtWith.join(' · ')}',
-              style: AppText.bodyMuted.copyWith(
-                fontSize: 13.5,
-                color: hover ? AppColors.text : AppColors.textMuted,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
+    );
+    // Private work has no link: a plain row, nothing to click.
+    if (url == null) return row(false);
+    return WebLink(
+      url: url,
+      semanticLabel: '${p.name}, ${p.linkText}',
+      builder: (context, hover) => row(hover),
     );
   }
 }
